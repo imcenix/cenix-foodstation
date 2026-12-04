@@ -101,7 +101,7 @@ const cuisines = Array.from(
 ).sort() as string[];
 
 const contentRows = [
-  { id: 'row-1', title: 'Tui hay ăn nhất',      filter: 'explore_featured', href: '/',       sub: 'Mấy quán tui quay lại hoài, ăn hoài không chán.', band: 'b-sky',   fill: '#BDE8FF', shape: 'soft',    mascot: '/mascots/knight-trophy.webp' },
+  { id: 'row-1', title: 'Tui hay ăn nhất',      filter: 'explore_featured', href: '/',       sub: 'Mấy quán tui quay lại hoài, ăn hoài không chán.', band: 'b-sky',   fill: '#BDE8FF', shape: 'soft',    mascot: '/mascots/cat-star.webp' },
   { id: 'row-2', title: 'Quán local Đà Lạt nè',  filter: 'dalat',            href: '/dalat/', sub: 'Lên Đà Lạt thì ghé mấy chỗ này, trời lạnh ăn càng đã.',  band: 'b-mint',  fill: '#CFF3DF', shape: 'tilt',    mascot: '/mascots/sunflower-sleep.webp' },
   { id: 'row-3', title: 'Đồ ăn nhà tui nấu',     filter: 'cook',             href: '/cook/',  sub: 'Cà Can Cook: món nhà làm, có công thức để làm theo.',      band: 'b-coral', fill: '#EC5B33', shape: 'swell',   mascot: '/mascots/chef-point.webp' },
 ] as const;
@@ -109,6 +109,11 @@ const contentRows = [
 const isHome = initialCategory === 'all';
 /* Band "Tui hay ăn nhất" ở trang danh mục: đổi màu nếu trùng màu hero của mục đó */
 const favBand = ['breakfast'].includes(initialCategory) ? { cls: 'b-sky', fill: '#BDE8FF' } : { cls: 'b-sun', fill: '#FFC93C' };
+/* Mascot cạnh hàng "Tui hay ăn nhất": đổi theo từng mục, không trùng mascot của hero */
+const favPool = ['/mascots/tea-read.webp', '/mascots/cat-star.webp', '/mascots/chick-jump.webp', '/mascots/dino-peek.webp', '/mascots/fox-wave.webp', '/mascots/bao-joy.webp'];
+const heroMascot = CATEGORIES.find((c) => c.id === initialCategory)?.mascot;
+const favChoices = favPool.filter((m) => m !== heroMascot);
+const favMascot = favChoices[Math.max(0, CATEGORIES.findIndex((c) => c.id === initialCategory)) % favChoices.length];
 
 /* Ô "Các kiểu ăn" ở trang chủ: đếm số bài mỗi mục (tính cả additional_categories) */
 const categoryTiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => ({
@@ -439,8 +444,8 @@ const restaurantsWithContent = await Promise.all(
 
       <!-- ============ KHẨU HIỆU ============ -->
       <section class="band b-plum b-slogan" id="vao-trang">
-        <img class="peek l" src="/mascots/chef-point.webp" alt="" width="476" height="640" loading="lazy" />
-        <img class="peek r" src="/mascots/bao-joy.webp" alt="" width="418" height="640" loading="lazy" />
+        <img class="peek l" src="/mascots/fox-wave.webp" alt="" width="445" height="640" loading="lazy" />
+        <img class="peek r" src="/mascots/dino-peek.webp" alt="" width="414" height="640" loading="lazy" />
         <div class="wrap">
           <span class="kicker">📍 Sổ tay ẩm thực của Cenix</span>
           <h1 class="slogan" id="slogan-h" aria-label="Hỏi hỏi quài! Lên coi đi">
@@ -535,7 +540,7 @@ const restaurantsWithContent = await Promise.all(
         <div class="category-view" data-category-view hidden={isHome}>
           <section class:list={['band row-band content-row', favBand.cls]} data-fav-section>
             <Wave fill={favBand.fill} shape="scallop" />
-            <img class="row-mascot" src="/mascots/knight-trophy.webp" alt="" width="503" height="640" loading="lazy" />
+            <img class="row-mascot" src={favMascot} alt="" width="480" height="640" loading="lazy" />
             <div class="wrap content-row">
               <div class="content-row-head">
                 <div>
@@ -570,7 +575,7 @@ const restaurantsWithContent = await Promise.all(
                 ))}
               </div>
               <p class="no-results" data-no-results hidden>
-                <img src="/mascots/zombie-oops.webp" alt="" width="386" height="640" loading="lazy" />
+                <img src="/mascots/dino-peek.webp" alt="" width="414" height="640" loading="lazy" />
                 <span>Ủa, chưa có quán nào khớp khu vực này. Thử chọn khu khác nha.</span>
               </p>
             </div>

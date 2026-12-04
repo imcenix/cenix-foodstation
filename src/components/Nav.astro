@@ -1,4 +1,7 @@
 ---
+/* Menu trái cố định (bố cục bản cũ, dễ dùng) + style mới.
+   Desktop: thẻ trắng nổi bên trái, logo trên, danh mục giữa, bé Bánh Bao "Quẹo lựa" dưới chân.
+   Điện thoại: thanh trên dính đầu trang, logo + hàng danh mục vuốt ngang. */
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES } from '../lib/categories';
@@ -16,64 +19,36 @@ try {
 const navLogoSrc = `/images/intro-optimized/cenix-food-logo-nav.png?v=${logoVersion}`;
 ---
 
-<header class="nav">
-  <div class="nav-in">
-    <a href="/" class="nav-logo" aria-label="Cenix Food Station — trang chủ">
-      <img src={navLogoSrc} alt="Cenix Food Station" width="560" height="373" decoding="async" />
-    </a>
+<aside class="side">
+  <a href="/" class="side-logo" aria-label="Cenix Food Station — trang chủ">
+    <img src={navLogoSrc} alt="Cenix Food Station" width="560" height="373" decoding="async" />
+  </a>
 
-    <nav class="nav-menu" id="nav-panel" aria-label="Điều hướng chính">
-      {CATEGORIES.map((c) => (
-        <a
-          href={c.href}
-          class:list={['nav-link', { active: c.id === initialCategory }]}
-          data-sidebar-category={c.id}
-          aria-current={c.id === initialCategory ? 'page' : undefined}
-        >
-          <span class="nav-link-icon" aria-hidden="true"><img src={c.icon} alt="" width="22" height="22" /></span>
-          {c.label}
-        </a>
-      ))}
-    </nav>
+  <nav class="side-menu" aria-label="Các kiểu ăn">
+    {CATEGORIES.map((c) => (
+      <a
+        href={c.href}
+        class:list={['nav-link', { active: c.id === initialCategory }]}
+        data-sidebar-category={c.id}
+        aria-current={c.id === initialCategory ? 'page' : undefined}
+      >
+        <span class="nav-link-icon" aria-hidden="true"><img src={c.icon} alt="" width="26" height="26" /></span>
+        <span>{c.label}</span>
+      </a>
+    ))}
+  </nav>
 
-    <button class="nav-hamburger" id="nav-hamburger" aria-label="Mở menu" aria-expanded="false" aria-controls="nav-panel">
-      <span class="nav-hamburger__line"></span>
-      <span class="nav-hamburger__line"></span>
-      <span class="nav-hamburger__line"></span>
-    </button>
+  <div class="side-mascot" aria-hidden="true">
+    <span class="side-bubble">Quẹo lựa!</span>
+    <img src="/mascots/bao-joy.webp" alt="" width="418" height="640" loading="lazy" decoding="async" />
   </div>
-</header>
+</aside>
 
 <script>
-  const hamburger = document.getElementById('nav-hamburger');
-  const panel = document.getElementById('nav-panel');
-  const nav = document.querySelector<HTMLElement>('.nav');
-  const close = () => {
-    panel?.classList.remove('is-open');
-    hamburger?.classList.remove('is-active');
-    hamburger?.setAttribute('aria-expanded', 'false');
-  };
-  hamburger?.addEventListener('click', () => {
-    const open = panel?.classList.toggle('is-open') ?? false;
-    hamburger.classList.toggle('is-active', open);
-    hamburger.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', (e) => {
-    const t = e.target as Node;
-    if (!panel?.contains(t) && !hamburger?.contains(t)) close();
-  });
-
-  /* Menu kính đục dần khi đã cuộn qua hero (ngưỡng lệch nhau để không bập bênh) */
-  const hero = document.querySelector<HTMLElement>('.home-hero');
-  if (nav && hero) {
-    let on = false, tick = false;
-    const upd = () => {
-      tick = false;
-      const lim = hero.offsetHeight - 110, y = window.scrollY;
-      if (!on && y > lim + 24) { on = true; nav.classList.add('solid'); }
-      else if (on && y < lim - 24) { on = false; nav.classList.remove('solid'); }
-    };
-    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
-    upd();
+  /* Điện thoại: cuộn hàng danh mục để mục đang chọn luôn nằm trong tầm mắt */
+  const menu = document.querySelector<HTMLElement>('.side-menu');
+  const active = menu?.querySelector<HTMLElement>('.nav-link.active');
+  if (menu && active && menu.scrollWidth > menu.clientWidth) {
+    menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
   }
 </script>

@@ -21,14 +21,5 @@ const heroPages = CATEGORIES.map(({ id, title, subtitle, mascot }) => ({ id, tit
       <img src={cat.mascot} alt="" width="480" height="640" loading="eager" decoding="async" data-hero-image />
     </div>
   </div>
-  <div class="wrap chips-wrap">
-    <nav class="cat-chips" aria-label="Đổi kiểu ăn">
-      {CATEGORIES.map((c) => (
-        <a class:list={['cat-chip', { active: c.id === cat.id }]} href={c.href} data-sidebar-category={c.id}>
-          <img src={c.icon} alt="" width="24" height="24" />{c.label}
-        </a>
-      ))}
-    </nav>
-  </div>
   <script type="application/json" data-hero-pages set:html={JSON.stringify(heroPages)} />
 </section>

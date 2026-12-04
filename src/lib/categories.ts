@@ -15,7 +15,7 @@ export interface CategoryInfo {
 }
 
 export const CATEGORIES: CategoryInfo[] = [
-  { id: 'all', label: 'Khám phá', href: '/', icon: '/images/icons/kham-pha.svg', mascot: '/mascots/astro-wave.webp',
+  { id: 'all', label: 'Khám phá', href: '/', icon: '/images/icons/kham-pha.svg', mascot: '/mascots/cat-star.webp',
     title: 'Khám phá', subtitle: 'Tui hay ăn nhất, quán local ở Đà Lạt nè, đồ ăn tui nấu và mấy món đáng lưu lại.',
     blurb: 'Đi một vòng xem có gì ngon.', heroBg: '#4A1F8C', heroInk: '#fff', tint: '#EFE7FF' },
   { id: 'breakfast', label: 'Ăn sáng', href: '/breakfast/', icon: '/images/icons/an-sang.svg', mascot: '/mascots/chick-jump.webp',
@@ -24,7 +24,7 @@ export const CATEGORIES: CategoryInfo[] = [
   { id: 'dinner', label: 'Ăn trưa, tối', href: '/dinner/', icon: '/images/icons/an-toi.svg', mascot: '/mascots/bao-joy.webp',
     title: 'Ăn trưa, tối', subtitle: 'Mấy quán ăn trưa, ăn tối ngon, từ cơm nhà đến chỗ hẹn hò cuối tuần.',
     blurb: 'Cơm nhà tới chỗ hẹn hò cuối tuần.', heroBg: '#2B4FD8', heroInk: '#fff', tint: '#E1E8FF' },
-  { id: 'drinks', label: 'Ăn nhậu', href: '/drinks/', icon: '/images/icons/an-nhau.svg', mascot: '/mascots/dinoninja-celebrate.webp',
+  { id: 'drinks', label: 'Ăn nhậu', href: '/drinks/', icon: '/images/icons/an-nhau.svg', mascot: '/mascots/fox-wave.webp',
     title: 'Ăn nhậu', subtitle: 'Mấy kèo nhậu, quán Đà Lạt và quán đại trà dễ rủ bạn bè.',
     blurb: 'Kèo dễ rủ, mồi bén.', heroBg: '#EC5B33', heroInk: '#fff', tint: '#FFE3D9' },
   { id: 'snack', label: 'Ăn vặt', href: '/snack/', icon: '/images/icons/an-vat.svg', mascot: '/mascots/icecream-think.webp',
