@@ -1,6 +1,6 @@
 ---
 /* Đầu trang Khám phá: bé mascot cầm điện thoại, xung quanh là tin nhắn mọi người hỏi chỗ ăn, cách nấu.
-   - Ảnh mascot: public/mascots/phone.webp (bé cầm điện thoại). Chưa có thì tạm dùng bé trà sữa.
+   - Ảnh mascot: public/mascots/duck-phone.webp (vịt Cenix cầm điện thoại).
    - Nếu sau này có clip cảnh này: bỏ vào public/video/ (hero-1600.mp4, hero-960.mp4, hero-mobile.mp4,
      hero-poster.jpg) là tự chuyển sang video, không cần sửa code.
    Tin nhắn là HTML nhẹ (không ảnh PNG, không blur) để khỏi lag như intro cũ. */
@@ -14,7 +14,7 @@ const hasMobile = pub('video/hero-mobile.mp4');
 const has960 = pub('video/hero-960.mp4');
 const poster = pub('video/hero-poster.jpg') ? '/video/hero-poster.jpg' : undefined;
 const mobilePoster = pub('video/hero-mobile-poster.jpg') ? '/video/hero-mobile-poster.jpg' : poster;
-const phoneMascot = pub('mascots/phone.webp') ? '/mascots/phone.webp' : '/mascots/tea-read.webp';
+const phoneMascot = '/mascots/duck-phone.webp';
 
 const chats = [
   { who: 'Bạn công sở', text: 'Cơm tấm bữa mua đâu ngon vậy Sếp???', av: 'chick-jump', c: '#FF5C9A' },
