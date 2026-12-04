@@ -102,7 +102,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.05; }
 .side-mascot img { position: absolute; left: 50%; bottom: 6px; width: 104px; transform: translateX(-22%); filter: drop-shadow(0 10px 10px rgba(42, 20, 80, .18)); transition: transform .25s; }
 .side-mascot:hover img { transform: translateX(-22%) rotate(-5deg) translateY(-4px); }
 .side-bubble { position: absolute; z-index: 2; left: 16px; top: 18px; padding: 8px 14px 6px; border-radius: 18px 18px 18px 4px; background: var(--sun); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1; rotate: -6deg; box-shadow: 0 4px 0 var(--sun-edge); animation: bob 2.2s ease-in-out infinite; }
-@media (max-height: 760px) and (min-width: 901px) { .side-mascot { display: none; } }
+@media (max-height: 830px) and (min-width: 901px) { .side-mascot { display: none; } }
 
 /* =========================================================
    BAND + SÓNG (sóng nằm ở MÉP TRÊN của band, cùng màu band →
@@ -314,6 +314,7 @@ body[data-page="detail"] .app-main { background: var(--cream); }
    MÀN HÌNH VỪA VÀ NHỎ
    ========================================================= */
 @media (max-width: 1320px) and (min-width: 761px) { .peek { display: none; } }
+@media (max-width: 1240px) and (min-width: 901px) { .chat { max-width: 230px; } .chat .msg { font-size: .86rem; } .chat-5 { display: none; } .chat-3 { top: 52%; } .chat-4 { top: 58%; } }
 @media (max-width: 1000px) {
   .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
