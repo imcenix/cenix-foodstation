@@ -137,47 +137,43 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.05; }
 /* =========================================================
    TRANG CHỦ — HERO (cảnh bé cầm điện thoại + tin nhắn, hoặc video)
    ========================================================= */
-.home-hero { position: relative; height: 100svh; min-height: 640px; max-height: 960px; overflow: hidden; background: #FFE7A8; }
-.home-hero video { position: absolute; inset: 0 0 0 var(--side); width: calc(100% - var(--side)); height: 100%; object-fit: cover; object-position: 50% 35%; }
+.home-hero { position: relative; height: 100svh; min-height: 640px; max-height: 1200px; overflow: hidden; background: #FFE7A8; }
 .home-hero > .wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: var(--wave-h); z-index: 3; pointer-events: none; }
 .scroll-cue { position: absolute; left: calc(var(--side) + (100% - var(--side)) / 2); bottom: calc(var(--wave-h) * .5); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 10px; background: #fff; color: var(--ink); font-weight: 600; font-size: .95rem; padding: 9px 18px 9px 10px; border-radius: 999px; box-shadow: 0 5px 0 rgba(42,20,80,.16); white-space: nowrap; }
 .scroll-cue i { width: 28px; height: 28px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; animation: bob 1.8s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(4px); } }
 .vid-toggle { position: absolute; right: 20px; bottom: calc(var(--wave-h) + 14px); z-index: 5; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.88); color: var(--ink); display: grid; place-items: center; }
-
-.hero-scene { position: absolute; inset: 0; background: radial-gradient(50% 60% at 70% 0%, #FFF6D6 0%, transparent 70%), linear-gradient(#BFE6FF 0%, #E4F5FF 58%, #FFE7A8 58.2%, #FFD36E 100%); }
-.hero-scene::before { content: ""; position: absolute; left: -5%; right: -5%; top: 52%; height: 13%; background: radial-gradient(50% 100% at 50% 100%, #8EDC9B 0 98%, transparent 100%) 0 0/30% 100% repeat-x; }
-.hero-scene .sun { position: absolute; top: 9%; right: 9%; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, #FFE36B 0 55%, rgba(255, 227, 107, .35) 56% 70%, transparent 71%); animation: hop 6s ease-in-out infinite; }
-.hero-scene .cloud { position: absolute; background: #fff; border-radius: 999px; filter: drop-shadow(0 10px 18px rgba(80, 140, 200, .18)); animation: drift 26s linear infinite; }
-.hero-scene .cloud::before, .hero-scene .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
-.hero-scene .cloud::before { width: 55%; height: 170%; left: 14%; bottom: 20%; }
-.hero-scene .cloud::after { width: 40%; height: 130%; right: 12%; bottom: 25%; }
-.hero-scene .c1 { width: 190px; height: 50px; top: 30%; left: calc(var(--side) + 2%); }
-.hero-scene .c2 { width: 140px; height: 40px; top: 36%; right: 6%; animation-duration: 34s; animation-direction: reverse; }
-@keyframes drift { 50% { translate: 50px 0; } }
 @keyframes hop { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
 
-.stage { position: absolute; top: 0; bottom: 0; left: var(--side); right: 0; }
-.phone-kid { position: absolute; left: 50%; bottom: calc(var(--wave-h) * .75); width: clamp(190px, 19vw, 290px); margin-left: calc(clamp(190px, 19vw, 290px) / -2); }
-.phone-kid img { width: 100%; filter: drop-shadow(0 22px 18px rgba(120, 60, 0, .25)); animation: hop 3.4s ease-in-out infinite; }
-.ping { position: absolute; top: 6%; right: -24%; padding: 6px 12px 5px; border-radius: 999px; background: var(--pink); color: #fff; font-family: var(--display); font-weight: 800; font-size: .95rem; white-space: nowrap; box-shadow: 0 4px 0 var(--pink-edge); rotate: 8deg; animation: ping 1.6s ease-in-out infinite; }
+/* Khung ảnh banner: luôn phủ kín hero, giữ đúng tỉ lệ ảnh để tin nhắn bám theo con vịt.
+   --fx: điểm ảnh được canh vào chính giữa phần nhìn thấy (con vịt ở ~66% chiều ngang ảnh). */
+.scene { --fx: 60%; position: absolute; top: 50%; left: var(--fx); height: max(100%, 100vw * 1536 / 2752); aspect-ratio: 2752 / 1536; transform: translate(calc(var(--fx) * -1), -50%); }
+.scene-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ping { position: absolute; left: 50.5%; top: 47%; z-index: 3; padding: 6px 12px 5px; border-radius: 999px; background: var(--pink); color: #fff; font-family: var(--display); font-weight: 800; font-size: .95rem; white-space: nowrap; box-shadow: 0 4px 0 var(--pink-edge); rotate: -8deg; animation: ping 1.6s ease-in-out infinite; }
 @keyframes ping { 50% { scale: 1.08; } }
+
+/* Tin nhắn kính trong — cùng chất liquid glass với menu trái */
 .chats { position: absolute; inset: 0; list-style: none; pointer-events: none; }
-.chat { position: absolute; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 290px; padding: 9px 16px 9px 9px; border-radius: 24px; background: #fff; border: 3px solid var(--c); box-shadow: 0 6px 0 rgba(42, 20, 80, .14), 0 18px 30px rgba(42, 20, 80, .1); opacity: 0; pointer-events: auto;
-  animation: chat-in .55s cubic-bezier(.3, 1.6, .5, 1) forwards, float 4.6s ease-in-out infinite; animation-delay: calc(.25s + var(--i) * .3s), calc(1s + var(--i) * .5s); }
-.chat:nth-child(odd) { border-radius: 24px 24px 24px 6px; }
-.chat:nth-child(even) { border-radius: 24px 24px 6px 24px; flex-direction: row-reverse; padding: 9px 9px 9px 16px; text-align: right; }
+.chat { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(300px, 19%); padding: 9px 16px 9px 9px; border-radius: 24px 24px 24px 6px; pointer-events: auto;
+  background: linear-gradient(150deg, rgba(255,255,255,.62), rgba(255,255,255,.3) 55%, rgba(255,255,255,.44));
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.8);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px rgba(255,255,255,.35), 0 14px 30px rgba(42, 20, 80, .14);
+  opacity: 0; animation: chat-in .55s cubic-bezier(.3, 1.6, .5, 1) forwards, float 4.6s ease-in-out infinite; animation-delay: calc(.25s + var(--i) * .3s), calc(1s + var(--i) * .5s); }
+.chat::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,.55), transparent 60%); }
+.chat.r { border-radius: 24px 24px 6px 24px; flex-direction: row-reverse; padding: 9px 9px 9px 16px; text-align: right; }
 @keyframes chat-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
-@keyframes float { 50% { translate: 0 -10px; } }
-.chat .av { width: 46px; height: 46px; flex: none; border-radius: 50%; overflow: hidden; background: #FFF4DC; border: 2px solid var(--c); }
+@keyframes float { 50% { translate: 0 -8px; } }
+.chat .av { position: relative; z-index: 1; width: 44px; height: 44px; flex: none; border-radius: 50%; overflow: hidden; background: #FFF4DC; box-shadow: 0 0 0 2.5px var(--c), 0 0 0 4.5px rgba(255,255,255,.7); }
 .chat .av img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; }
-.chat .msg { font-size: .95rem; font-weight: 600; line-height: 1.32; color: var(--ink); }
+.chat .msg { position: relative; z-index: 1; font-size: .95rem; font-weight: 600; line-height: 1.32; color: var(--ink); }
 .chat .msg b { display: block; margin-bottom: 2px; font-family: var(--display); font-size: .82rem; font-weight: 800; line-height: 1.1; color: var(--c); }
-.chat-1 { top: 13%; left: 5%; }
-.chat-2 { top: 19%; right: 5%; }
-.chat-3 { top: 47%; left: 3%; }
-.chat-4 { top: 51%; right: 3%; }
-.chat-5 { top: 4%; left: 50%; margin-left: -140px; }
+/* vị trí theo % của ảnh: vịt đứng ở ~55–77% ngang, đầu ở ~22% dọc, điện thoại ở ~57% / 57% */
+.chat-1 { right: 47.5%; top: 13%; }
+.chat-2 { left: 71.5%; top: 10%; max-width: min(260px, 16%); }
+.chat-3 { right: 46%; top: 33%; }
+.chat-4 { left: 74%; top: 27%; max-width: min(260px, 16%); }
+.chat-5 { left: 46%; top: 3%; }
 
 /* ---------- Band khẩu hiệu ---------- */
 .b-slogan { text-align: center; overflow-x: clip; }
@@ -321,7 +317,7 @@ body[data-page="detail"] .app-main { background: var(--cream); }
    MÀN HÌNH VỪA VÀ NHỎ
    ========================================================= */
 @media (max-width: 1320px) and (min-width: 761px) { .peek { display: none; } }
-@media (max-width: 1240px) and (min-width: 901px) { .chat { max-width: 230px; } .chat .msg { font-size: .86rem; } .chat-5 { display: none; } .chat-3 { top: 52%; } .chat-4 { top: 58%; } }
+@media (max-width: 1240px) and (min-width: 901px) { .chat .msg { font-size: .84rem; } .chat .av { width: 36px; height: 36px; } .chat-5 { display: none; } }
 @media (max-width: 1000px) {
   .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -350,20 +346,20 @@ body[data-page="detail"] .app-main { background: var(--cream); }
   .peek.l { position: relative; left: auto; bottom: auto; display: block; width: 130px; margin: 28px auto 0; transform: rotate(-6deg); }
   .b-slogan .acts .btn, .b-slogan .acts .loc { width: 100%; justify-content: space-between; }
   .b-slogan .acts .btn { justify-content: center; }
-  .home-hero { height: 600px; }
-  .phone-kid { width: 44vw; margin-left: -22vw; bottom: calc(var(--wave-h) * .6); }
-  .ping { right: -18%; font-size: .8rem; }
-  .chat { max-width: 54vw; gap: 7px; padding: 6px 11px 6px 6px; border-width: 2.5px; }
-  .chat:nth-child(even) { padding: 6px 6px 6px 11px; }
-  .chat .av { width: 34px; height: 34px; }
-  .chat .msg { font-size: .76rem; }
-  .chat .msg b { font-size: .7rem; }
-  .chat-1 { top: 4%; left: 3%; }
-  .chat-2 { top: 17%; right: 3%; }
-  .chat-3 { top: 31%; left: 3%; }
-  .chat-4 { top: 44%; right: 3%; }
+  /* điện thoại: thêm dải trời phía trên ảnh để tin nhắn nằm trên đầu vịt, không che vịt */
+  .home-hero { height: 730px; background: #9ED6E7; }
+  .scene { --fx: 64%; left: 50%; top: auto; bottom: 0; height: 610px; transform: translateX(calc(var(--fx) * -1)); }
+  .ping { font-size: .78rem; left: 49%; }
+  .chat, .chat-2, .chat-4 { max-width: 168px; gap: 7px; padding: 6px 10px 6px 6px; }
+  .chat.r { padding: 6px 6px 6px 10px; }
+  .chat .av { width: 30px; height: 30px; }
+  .chat .msg { font-size: .74rem; }
+  .chat .msg b { font-size: .68rem; }
+  .chat-1 { right: auto; left: 47.5%; top: -18%; }
+  .chat-2 { left: auto; right: 18.5%; top: -11%; }
+  .chat-3 { right: auto; left: 47.5%; top: -1%; }
+  .chat-4 { left: auto; right: 18.5%; top: 6%; }
   .chat-5 { display: none; }
-  .hero-scene .sun { display: none; }
   .content-row-head h3 { font-size: 2rem; }
   .content-row-next--desktop, .track-nav { display: none; }
   .content-row-track { grid-auto-columns: calc((100vw - 32px - 18px) / 1.8); gap: 12px; }

@@ -1,62 +1,56 @@
 ---
-/* Đầu trang Khám phá: bé mascot cầm điện thoại, xung quanh là tin nhắn mọi người hỏi chỗ ăn, cách nấu.
-   - Ảnh mascot: public/mascots/duck-phone.webp (vịt Cenix cầm điện thoại).
-   - Nếu sau này có clip cảnh này: bỏ vào public/video/ (hero-1600.mp4, hero-960.mp4, hero-mobile.mp4,
-     hero-poster.jpg) là tự chuyển sang video, không cần sửa code.
-   Tin nhắn là HTML nhẹ (không ảnh PNG, không blur) để khỏi lag như intro cũ. */
+/* Đầu trang Khám phá: banner vịt Cenix đọc tin nhắn, các bé chạy phía sau (public/hero/kham-pha-*.webp).
+   Tin nhắn là HTML kính trong (liquid glass) nằm quanh con vịt, gắn theo toạ độ của ảnh nên
+   co giãn màn hình vẫn bám đúng chỗ.
+   Khi có clip: bỏ vào public/video/ (hero-1600.mp4, hero-960.mp4, hero-mobile.mp4) là tự chuyển sang
+   video, ảnh banner thành poster. Clip phải cùng khung hình với banner để tin nhắn vẫn đúng chỗ. */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import Wave from './Wave.astro';
 
 const pub = (f: string) => existsSync(join(process.cwd(), 'public', f));
 const hasVideo = pub('video/hero-1600.mp4');
-const hasMobile = pub('video/hero-mobile.mp4');
 const has960 = pub('video/hero-960.mp4');
-const poster = pub('video/hero-poster.jpg') ? '/video/hero-poster.jpg' : undefined;
-const mobilePoster = pub('video/hero-mobile-poster.jpg') ? '/video/hero-mobile-poster.jpg' : poster;
-const phoneMascot = '/mascots/duck-phone.webp';
+const hasMobile = pub('video/hero-mobile.mp4');
 
 const chats = [
-  { who: 'Bạn công sở', text: 'Cơm tấm bữa mua đâu ngon vậy Sếp???', av: 'chick-jump', c: '#FF5C9A' },
+  { who: 'Bạn công sở', text: 'Cơm tấm bữa mua đâu ngon vậy Sếp???', av: 'chick-jump', c: '#E8437E' },
   { who: 'Chiến hữu', text: 'Quận 4 nhậu ở đâu ok Cenix?', av: 'fox-wave', c: '#2B4FD8' },
-  { who: 'Bạn xã giao', text: 'Anh Cenix share em list đồ ăn Đà Lạt với!!!!', av: 'cat-star', c: '#17A673' },
+  { who: 'Bạn xã giao', text: 'Anh Cenix share em list đồ ăn Đà Lạt với!!!!', av: 'cat-star', c: '#138A5E' },
   { who: 'Đệ tử', text: 'Chỉ em nấu cơm hến đi anhhhh!!!', av: 'bao-joy', c: '#7B3FE4' },
-  { who: 'Hội bạn thân', text: 'Cuối tuần ăn vặt chỗ nào vui vui đi!', av: 'dino-peek', c: '#EC5B33' },
+  { who: 'Hội bạn thân', text: 'Cuối tuần ăn vặt chỗ nào vui vui đi!', av: 'dino-peek', c: '#D9481F' },
 ];
 ---
 
-<section class="home-hero" aria-label="Mọi người hỏi Cenix ăn gì ở đâu">
-  {hasVideo ? (
-    <>
+<section class="home-hero" aria-label="Vịt Cenix đọc tin nhắn mọi người hỏi ăn gì ở đâu">
+  <div class="scene">
+    {hasVideo ? (
       <video
-        id="heroVid" muted loop playsinline preload="auto" poster={poster} aria-hidden="true"
+        id="heroVid" class="scene-media" muted loop playsinline preload="auto" poster="/hero/kham-pha-1600.webp" aria-hidden="true"
         data-src-lg="/video/hero-1600.mp4"
         data-src-md={has960 ? '/video/hero-960.mp4' : '/video/hero-1600.mp4'}
         data-src-sm={hasMobile ? '/video/hero-mobile.mp4' : (has960 ? '/video/hero-960.mp4' : '/video/hero-1600.mp4')}
-        data-poster-sm={mobilePoster}
       ></video>
-      <button class="vid-toggle" id="vidToggle" type="button" aria-label="Tạm dừng clip"></button>
-    </>
-  ) : (
-    <div class="hero-scene">
-      <span class="sun" aria-hidden="true"></span>
-      <span class="cloud c1" aria-hidden="true"></span><span class="cloud c2" aria-hidden="true"></span>
-      <div class="stage">
-      <div class="phone-kid" aria-hidden="true">
-        <img src={phoneMascot} alt="" width="640" height="816" fetchpriority="high" />
-        <span class="ping">5 tin nhắn mới</span>
-      </div>
-      <ul class="chats" aria-label="Tin nhắn hỏi Cenix">
-        {chats.map((m, i) => (
-          <li class={`chat chat-${i + 1}`} style={`--c:${m.c};--i:${i}`}>
-            <span class="av"><img src={`/mascots/${m.av}.webp`} alt="" width="80" height="120" loading="eager" /></span>
-            <span class="msg"><b>{m.who}</b>{m.text}</span>
-          </li>
-        ))}
-      </ul>
-      </div>
-    </div>
-  )}
+    ) : (
+      <img
+        class="scene-media"
+        src="/hero/kham-pha-1600.webp"
+        srcset="/hero/kham-pha-960.webp 960w, /hero/kham-pha-1600.webp 1600w, /hero/kham-pha-2400.webp 2400w"
+        sizes="(max-width: 900px) 200vw, 100vw"
+        width="2752" height="1536" alt="" fetchpriority="high" decoding="async"
+      />
+    )}
+    <span class="ping" aria-hidden="true">5 tin nhắn mới</span>
+    <ul class="chats" aria-label="Tin nhắn hỏi Cenix">
+      {chats.map((m, i) => (
+        <li class={`chat chat-${i + 1}${i % 2 ? " r" : ""}`} style={`--c:${m.c};--i:${i}`}>
+          <span class="av"><img src={`/mascots/${m.av}.webp`} alt="" width="80" height="120" /></span>
+          <span class="msg"><b>{m.who}</b>{m.text}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  {hasVideo && <button class="vid-toggle" id="vidToggle" type="button" aria-label="Tạm dừng clip"></button>}
   <a class="scroll-cue" href="#vao-trang">
     <i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i>
     Hỏi quài, lướt xuống coi nè
@@ -70,7 +64,6 @@ const chats = [
   if (vid) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const portrait = matchMedia('(max-width: 640px)').matches;
-    if (portrait && vid.dataset.posterSm) vid.poster = vid.dataset.posterSm;
     vid.src = (portrait ? vid.dataset.srcSm : innerWidth < 900 ? vid.dataset.srcMd : vid.dataset.srcLg) ?? '';
     const PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
     const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
