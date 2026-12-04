@@ -23,7 +23,7 @@ const schema = {
   ...(d.type === 'restaurant' ? { address: d.address, servesCuisine: d.cuisine, hasMap: d.maps_url } : {}),
 };
 ---
-<BaseLayout title={d.name + ' — Cenix Food Station'} description={description} initialCategory={category} socialImage={cover} socialImageAlt={d.name} jsonLd={schema}>
+<BaseLayout activeNav="detail" title={d.name + ' — Cenix Food Station'} description={description} initialCategory={category} socialImage={cover} socialImageAlt={d.name} jsonLd={schema}>
   <article class="detail-page">
     <a class="detail-back" href={'/' + category}>← Quay lại</a>
     <div class="detail-hero"><img src={cover} alt={d.name} width="1200" height="800" fetchpriority="high" /></div>

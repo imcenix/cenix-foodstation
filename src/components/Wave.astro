@@ -1,0 +1,13 @@
+---
+/* Sóng ngăn cách giữa các band (cùng bộ đường cong với Cenix Learning).
+   Đặt làm con đầu tiên của .band → nằm ở mép trên, tô bằng màu của chính band đó. */
+interface Props { fill: string; shape?: 'soft' | 'scallop' | 'swell' | 'tilt' }
+const { fill, shape = 'soft' } = Astro.props;
+const paths = {
+  soft: 'M0,64 C180,118 360,8 560,44 C760,80 900,118 1090,74 C1250,38 1350,40 1440,58 L1440,120 L0,120 Z',
+  scallop: 'M0,90 C40,40 110,40 150,80 C190,30 280,30 320,78 C360,40 430,44 470,84 C520,30 610,30 650,80 C690,40 760,40 800,82 C850,26 950,26 990,80 C1030,44 1100,44 1140,84 C1190,34 1280,34 1320,80 C1360,46 1410,50 1440,70 L1440,120 L0,120 Z',
+  swell: 'M0,40 C240,112 480,112 720,62 C960,12 1200,12 1440,72 L1440,120 L0,120 Z',
+  tilt: 'M0,30 C320,130 520,-10 820,60 C1060,116 1240,40 1440,22 L1440,120 L0,120 Z',
+};
+---
+<svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path fill={fill} d={paths[shape]} /></svg>

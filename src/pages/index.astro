@@ -2,6 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import HomeHero from '../components/HomeHero.astro';
+import Wave from '../components/Wave.astro';
+import LocationSelect from '../components/LocationSelect.astro';
+import { CATEGORIES } from '../lib/categories';
 import RestaurantCard from '../components/RestaurantCard.astro';
 import { statSync } from 'node:fs';
 import { join as pathJoin } from 'node:path';
@@ -97,10 +101,20 @@ const cuisines = Array.from(
 ).sort() as string[];
 
 const contentRows = [
-  { id: 'row-1', title: 'Tui hay ăn nhất',      filter: 'explore_featured' },
-  { id: 'row-2', title: 'Quán local Đà Lạt nè',  filter: 'dalat'           },
-  { id: 'row-3', title: 'Đồ ăn nhà tui nấu',         filter: 'cook'            },
-];
+  { id: 'row-1', title: 'Tui hay ăn nhất',      filter: 'explore_featured', href: '/',       sub: 'Mấy quán tui quay lại hoài, ăn hoài không chán.', band: 'b-sky',   fill: '#BDE8FF', shape: 'soft',    mascot: '/mascots/knight-trophy.webp' },
+  { id: 'row-2', title: 'Quán local Đà Lạt nè',  filter: 'dalat',            href: '/dalat/', sub: 'Lên Đà Lạt thì ghé mấy chỗ này, trời lạnh ăn càng đã.',  band: 'b-mint',  fill: '#CFF3DF', shape: 'tilt',    mascot: '/mascots/sunflower-sleep.webp' },
+  { id: 'row-3', title: 'Đồ ăn nhà tui nấu',     filter: 'cook',             href: '/cook/',  sub: 'Cà Can Cook: món nhà làm, có công thức để làm theo.',      band: 'b-coral', fill: '#EC5B33', shape: 'swell',   mascot: '/mascots/chef-point.webp' },
+] as const;
+
+const isHome = initialCategory === 'all';
+/* Band "Tui hay ăn nhất" ở trang danh mục: đổi màu nếu trùng màu hero của mục đó */
+const favBand = ['breakfast'].includes(initialCategory) ? { cls: 'b-sky', fill: '#BDE8FF' } : { cls: 'b-sun', fill: '#FFC93C' };
+
+/* Ô "Các kiểu ăn" ở trang chủ: đếm số bài mỗi mục (tính cả additional_categories) */
+const categoryTiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => ({
+  ...c,
+  count: allEntries.filter((r) => getMealTags(r).split(' ').includes(c.id)).length,
+}));
 
 // Editorial order for the Explore featured row only.
 const exploreFeaturedPriority = ['morning-in-town', 'com-tam-chay-tute'];
@@ -114,14 +128,7 @@ const sortExploreFeatured = (entries: typeof restaurants) => sortFavorites(entri
 
 const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==';
 
-// Cache-bust logo intro theo mtime
-let introLogoVersion = '1';
-try {
-  introLogoVersion = String(Math.round(
-    statSync(pathJoin(process.cwd(), 'assets/images/intro-optimized/cenix-food-logo.png')).mtimeMs
-  ));
-} catch { /* ignore */ }
-const introLogoSrc = `/images/intro-optimized/cenix-food-logo.png?v=${introLogoVersion}`;
+
 
 /* ── Modal data prep ─────────────────────────────────────────── */
 const categoryMeta: Record<string, { label: string; icon: string; bg: string; color: string }> = {
@@ -154,524 +161,6 @@ const restaurantsWithContent = await Promise.all(
   })
 );
 ---
-
-<!-- ================================================================
-     INTRO OVERLAY STYLES
-     ================================================================ -->
-<style is:global>
-
-/* ── Main overlay shell ─────────────────────────────────────── */
-.ov {
-  position: fixed; inset: 0; z-index: 9999;
-  overflow: hidden;
-
-  /* Colorful, light, modern — warm creamy pastels */
-  background:
-    radial-gradient(ellipse 70% 55% at  6%  5%,  rgba(255,170,170,.38) 0%, transparent 62%),
-    radial-gradient(ellipse 65% 50% at 92% 10%,  rgba(160,230,195,.32) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 65% at  4% 92%,  rgba(195,180,255,.30) 0%, transparent 62%),
-    radial-gradient(ellipse 60% 55% at 94% 90%,  rgba(255,205,150,.30) 0%, transparent 62%),
-    radial-gradient(ellipse 42% 42% at 50% 50%,  rgba(190,225,255,.22) 0%, transparent 62%),
-    linear-gradient(148deg, #fff6f6 0%, #f6fff9 30%, #f6f5ff 62%, #fffbf2 100%);
-
-  animation: ov-fadein .28s ease forwards;
-}
-@keyframes ov-fadein { from{opacity:0} to{opacity:1} }
-
-/* ── Animated background blobs ─────────────────────────────── */
-.ov-blob {
-  position: absolute; border-radius: 50%;
-  filter: blur(42px); pointer-events: none;
-}
-.ov-blob--1 { width:520px;height:520px; background:radial-gradient(circle,rgba(255,100,130,.44),transparent 70%); top:-170px;left:-140px; }
-.ov-blob--2 { width:560px;height:560px; background:radial-gradient(circle,rgba( 70,210,150,.36),transparent 70%); top:-210px;right:-190px; }
-.ov-blob--3 { width:460px;height:460px; background:radial-gradient(circle,rgba(165,130,255,.34),transparent 70%); bottom:-140px;left:2%; }
-.ov-blob--4 { width:460px;height:460px; background:radial-gradient(circle,rgba(255,165, 70,.34),transparent 70%); bottom:-150px;right:-90px; }
-.ov-blob--5 { width:320px;height:320px; background:radial-gradient(circle,rgba(120,185,255,.28),transparent 70%); top:36%;left:30%; }
-
-@keyframes ob1{0%,100%{transform:translate(0,0)scale(1)}33%{transform:translate(58px,38px)scale(1.11)}66%{transform:translate(-28px,75px)scale(.92)}}
-@keyframes ob2{0%,100%{transform:translate(0,0)scale(1)}33%{transform:translate(-48px,58px)scale(1.08)}66%{transform:translate(28px,-38px)scale(1.13)}}
-@keyframes ob3{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(68px,-48px)scale(1.10)}}
-@keyframes ob4{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(-58px,-68px)scale(1.11)}}
-@keyframes ob5{0%,100%{transform:translate(0,0)scale(1)}50%{transform:translate(38px,-28px)scale(1.14)}}
-
-/* Decorative grid */
-.ov-grid {
-  position:absolute;inset:0;pointer-events:none;
-  background:
-    linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px);
-  background-size:48px 48px;
-  mask-image:linear-gradient(to bottom,rgba(0,0,0,.28) 0%,transparent 70%);
-}
-
-/* ── Food items (shared base) ───────────────────────────────── */
-.ov-food {
-  position: absolute;
-  pointer-events: none;
-  display: flex; align-items: center; justify-content: center;
-  animation-fill-mode: backwards;
-}
-
-/* BEHIND glass — blurred, muted, large transparent PNG */
-.ov-food--bg {
-  z-index: 2;
-  width: clamp(130px, 15vw, 220px);
-  height: clamp(130px, 15vw, 220px);
-  background: none; border: none; border-radius: 0;
-  filter: saturate(.92) opacity(.82);
-}
-.ov-food--bg img {
-  width: 100%; height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 12px 28px rgba(23,33,61,.12));
-}
-
-/* IN FRONT of glass — sharp, large transparent PNG */
-.ov-food--fg {
-  z-index: 8;
-  width: clamp(128px, 14vw, 218px);
-  height: clamp(128px, 14vw, 218px);
-  background: none; border: none; border-radius: 0;
-  transition: transform .25s ease;
-}
-.ov-food--fg img {
-  width: 100%; height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 18px 38px rgba(23,33,61,.18));
-}
-
-/* Hover — nhẹ nhàng scale */
-.ov-food--fg:hover {
-  transform: scale(1.08) rotate(-4deg) !important;
-}
-
-/* ── Food item positions ────────────────────────────────────── */
-
-/* — Behind glass — */
-.ov-food--bg1 { top: 7%;   left: 1.2%; animation: fpop .38s ease .45s backwards; }
-.ov-food--bg2 { bottom:14%;left: 4%;   animation: fpop .38s ease .55s backwards; }
-.ov-food--bg3 { top: 45%; right: 1%; animation: fpop .38s ease .65s backwards; }
-.ov-food--bg4 { top: 1%;  right: 1%; animation: fpop .38s ease .75s backwards; }
-
-/* — In front of glass — */
-.ov-food--fg1 { bottom: 2%; right: 1%; animation: fpop .42s cubic-bezier(.34,1.56,.64,1) .62s backwards; }
-.ov-food--fg2 { bottom:22%;right:calc(39% + 120px); width:clamp(150px, 16vw, 250px); height:clamp(150px, 16vw, 250px);  animation: fpop .42s cubic-bezier(.34,1.56,.64,1) .72s backwards; }
-.ov-food--fg3 { bottom:calc(24% - 15px);right:calc(2.5% + 110px); animation: fpop .42s cubic-bezier(.34,1.56,.64,1) .82s backwards; }
-.ov-food--fg4 { bottom:7%; left:calc(10% + 100px); width:clamp(160px, 17vw, 260px); height:clamp(160px, 17vw, 260px); animation: fpop .42s cubic-bezier(.34,1.56,.64,1) .92s backwards; }
-
-@keyframes fpop{from{opacity:0;transform:scale(0)rotate(-25deg)}to{opacity:1;transform:scale(1)rotate(0)}}
-
-@keyframes ff1{0%,100%{transform:translateY(0)rotate(-9deg)}50%{transform:translateY(-22px)rotate(6deg)}}
-@keyframes ff2{0%,100%{transform:translateY(-8px)rotate(9deg)}50%{transform:translateY(16px)rotate(-6deg)}}
-@keyframes ff3{0%,100%{transform:translateY(0)rotate(5deg)}50%{transform:translateY(-26px)rotate(-7deg)}}
-@keyframes ff4{0%,100%{transform:translateY(-5px)rotate(-7deg)}50%{transform:translateY(18px)rotate(9deg)}}
-@keyframes ff5{0%,100%{transform:translateY(0)rotate(-11deg)}50%{transform:translateY(-20px)rotate(5deg)}}
-@keyframes ff6{0%,100%{transform:translateY(-7px)rotate(11deg)}50%{transform:translateY(15px)rotate(-5deg)}}
-@keyframes ff7{0%,100%{transform:translateY(0)rotate(6deg)}50%{transform:translateY(-24px)rotate(-8deg)}}
-@keyframes ff8{0%,100%{transform:translateY(-6px)rotate(-6deg)}50%{transform:translateY(17px)rotate(9deg)}}
-
-/* ── Glass box ──────────────────────────────────────────────── */
-.ov-glass {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 84vw; height: 80vh;
-  z-index: 4;
-
-  /* Liquid glass effect — diagonal gradient so top-left is lighter */
-  background: linear-gradient(
-    135deg,
-    rgba(255,255,255,.30) 0%,
-    rgba(255,255,255,.10) 55%,
-    rgba(255,255,255,.18) 100%
-  );
-  backdrop-filter: blur(9px) saturate(145%) brightness(1.03);
-  -webkit-backdrop-filter: blur(9px) saturate(145%) brightness(1.03);
-  border: 1px solid rgba(255,255,255,.58);
-  border-radius: 40px;
-  box-shadow:
-    0 36px 90px rgba(23,33,61,.12),
-    inset 0  2px 0 rgba(255,255,255,.90),
-    inset 0 -1px 0 rgba(0,0,0,.04),
-    inset 1px 0 0 rgba(255,255,255,.60);
-
-  animation: glass-appear .45s cubic-bezier(.22,1,.36,1) .12s backwards;
-}
-@keyframes glass-appear{
-  from{opacity:0;transform:translate(-50%,-50%)scale(.96);filter:blur(4px)}
-  to  {opacity:1;transform:translate(-50%,-50%)scale(1);  filter:blur(0)}
-}
-
-/* Inner top-edge highlight (glass rim) */
-.ov-glass::before {
-  content: '';
-  position: absolute; top:0;left:10%;right:10%;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.90), transparent);
-  border-radius: 0 0 40px 40px;
-}
-
-/* Logo inside glass */
-.ov-glass__logo {
-  position: absolute;
-  top: 38px; left: 0;
-  width: clamp(220px, 20vw, 330px);
-  filter: drop-shadow(0 8px 20px rgba(23,33,61,.14));
-  animation: logo-slide .45s cubic-bezier(.34,1.56,.64,1) .22s backwards;
-}
-.ov-glass__logo img { width:100%;height:auto;object-fit:contain; }
-@keyframes logo-slide{from{opacity:0;transform:translateY(-18px)scale(.9)}to{opacity:1;transform:translateY(0)scale(1)}}
-
-/* Tagline copy — vertically centered in the glass */
-.ov-glass__copy {
-  position: absolute;
-  top: 56%;
-  transform: translateY(-50%);
-  left: 50px;
-  max-width: 46%;
-}
-
-.ov-glass__tagline {
-  display: block;
-  font-family: 'Baloo 2', 'Plus Jakarta Sans', sans-serif;
-  font-weight: 800;
-  font-size: clamp(2.6rem, 5.6vw, 7rem);
-  line-height: 1.0;
-  letter-spacing: -0.02em;
-  animation-fill-mode: backwards;
-}
-.ov-glass__tagline--1 {
-  color: #17213d;
-  animation: tag-in .42s cubic-bezier(.34,1.56,.64,1) .32s backwards;
-}
-.ov-glass__tagline--2 {
-  color: #FF4D8D;
-  margin-top: .05em;
-  animation: tag-in .42s cubic-bezier(.34,1.56,.64,1) .42s backwards;
-}
-@keyframes tag-in{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:translateX(0)}}
-
-.ov-glass__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: clamp(1rem, 2vw, 1.4rem);
-  padding: 0.85rem 1.45rem;
-  border: 1px solid rgba(255,255,255,.78);
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ff4d8d, #a78bfa);
-  color: #fff;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(.9rem, 1vw, 1rem);
-  font-weight: 900;
-  box-shadow: 0 18px 42px rgba(255,77,141,.28), inset 0 1px 0 rgba(255,255,255,.52);
-  animation: tag-in .42s cubic-bezier(.34,1.56,.64,1) .52s backwards;
-}
-
-.ov-glass__cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 22px 52px rgba(255,77,141,.34), inset 0 1px 0 rgba(255,255,255,.62);
-}
-
-/* ── Man image ──────────────────────────────────────────────── */
-/* Outer: anchored right + rise-in */
-.ov-man {
-  position: absolute;
-  top: 50%;
-  right: calc(8vw + 120px);
-  z-index: 6;
-  /* vh-based width → scale đúng theo chiều cao box (80vh) */
-  width: clamp(260px, 46vh, 720px);
-  pointer-events: none;
-  /* translateY(-50%) đặt trong keyframe để không conflict với animation */
-  animation: man-rise .5s cubic-bezier(.22,1,.36,1) .18s both;
-}
-.ov-man img {
-  width: 100%; height: auto; display: block;
-  filter: drop-shadow(0 24px 48px rgba(23,33,61,.22));
-}
-@keyframes man-rise{
-  from{opacity:0;transform:translateY(calc(-50% + 44px))}
-  to  {opacity:1;transform:translateY(-50%)}
-}
-
-/* Inner: idle float */
-.ov-man__inner {
-  animation: none;
-}
-@keyframes man-float{
-  0%,100%{transform:translateY(0)   rotate(0deg)}
-  25%    {transform:translateY(-8px) rotate(-.5deg)}
-  75%    {transform:translateY(-14px)rotate( .5deg)}
-}
-
-/* ── Chat bubbles ───────────────────────────────────────────── */
-.ov-chat {
-  position: absolute;
-  z-index: 7;
-  max-width: clamp(175px, 19vw, 270px);
-  padding: 11px 15px; gap: 10px;
-  display: flex; align-items: flex-start;
-  border: 1px solid rgba(255,255,255,.84);
-  border-radius: 22px;
-  background: rgba(255,255,255,.84);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
-  box-shadow:
-    0 18px 48px rgba(23,33,61,.11),
-    inset 0 1.5px 0 rgba(255,255,255,.94);
-  font-size: clamp(.74rem,.92vw,.87rem);
-  font-weight: 700; color:#17213d; line-height:1.45;
-  animation-fill-mode: backwards;
-  will-change: transform;
-  cursor: default;
-}
-
-/* Subtle top highlight */
-.ov-chat::before {
-  content:''; position:absolute;
-  top:0;left:16px;right:16px;height:2px;
-  background:linear-gradient(90deg,rgba(255,77,141,.5),rgba(167,139,250,.5));
-  opacity:0; transition:opacity .2s;
-}
-.ov-chat:hover::before{opacity:1}
-.ov-chat:hover{box-shadow:0 22px 56px rgba(23,33,61,.15),inset 0 1.5px 0 rgba(255,255,255,.96)}
-
-.ov-chat__av {
-  width:30px;height:30px;border-radius:50%;
-  display:grid;place-items:center;font-size:1rem;flex-shrink:0;
-  background:linear-gradient(135deg,rgba(255,77,141,.14),rgba(167,139,250,.14));
-  border:1px solid rgba(255,255,255,.74);
-}
-
-/*
-  Chat bubble positions — clustered around the man (right side of screen).
-  ─────────────────────────────────────────────────────────────────────────
-  Placeholder text here. When anh provides PNG files for chat bubbles,
-  replace these <div class="ov-chat ..."> blocks with:
-    <img src="/images/chat-bubble-01.png" class="ov-chat-img ov-chat-img--1" />
-  And add matching CSS for .ov-chat-img positioning.
-*/
-
-/* Bubble near man's head — top-left of man */
-.ov-chat--1 {
-  top: 8%; right: 41%;
-  animation: cpop .62s cubic-bezier(.34,1.56,.64,1) .6s backwards, cf1 4.6s ease-in-out 1.3s infinite;
-}
-/* Bubble top-right */
-.ov-chat--2 {
-  top: 24%; right: 10%;
-  animation: cpop .62s cubic-bezier(.34,1.56,.64,1) .9s backwards, cf2 5.3s ease-in-out 1.6s infinite;
-}
-/* Bubble mid-right of man */
-.ov-chat--3 {
-  top: 47%; right: 8%;
-  animation: cpop .62s cubic-bezier(.34,1.56,.64,1) 1.2s backwards, cf3 4.1s ease-in-out 1.9s infinite;
-}
-/* Bubble below man (between man and scroll cue) */
-.ov-chat--4 {
-  top: 22%; right: calc(52% - 20px);
-  animation: cpop .62s cubic-bezier(.34,1.56,.64,1) 1.5s backwards, cf4 5.0s ease-in-out 2.2s infinite;
-}
-
-.ov-chat-img {
-  position: absolute;
-  z-index: 7;
-  width: clamp(220px, 21vw, 340px);
-  height: auto;
-  pointer-events: none;
-  filter: drop-shadow(0 12px 24px rgba(23,33,61,.12));
-}
-.ov-chat-img--1 {
-  top: calc(3% - 20px);
-  right: calc(35% - 30px);
-  animation: cpop .42s cubic-bezier(.34,1.56,.64,1) .42s backwards;
-}
-.ov-chat-img--2 {
-  top: 34%;
-  right: calc(5% - 10px);
-  width: clamp(205px, 19.5vw, 315px);
-  animation: cpop .42s cubic-bezier(.34,1.56,.64,1) .52s backwards;
-}
-.ov-chat-img--3 {
-  top: calc(32% + 30px);
-  right: 34%;
-  animation: cpop .42s cubic-bezier(.34,1.56,.64,1) .62s backwards;
-}
-.ov-chat-img--4 {
-  top: calc(18% - 50px);
-  right: 5%;
-  animation: cpop .42s cubic-bezier(.34,1.56,.64,1) .72s backwards;
-}
-
-@keyframes cpop{from{opacity:0;transform:scale(.70)translateY(16px)}to{opacity:1;transform:scale(1)translateY(0)}}
-@keyframes cf1{0%,100%{transform:translateY(0)rotate(-1.6deg)}50%{transform:translateY(-15px)rotate(1.1deg)}}
-@keyframes cf2{0%,100%{transform:translateY(-6px)rotate(1.1deg)}50%{transform:translateY(12px)rotate(-1.6deg)}}
-@keyframes cf3{0%,100%{transform:translateY(0)rotate(.9deg)}50%{transform:translateY(-19px)rotate(-.9deg)}}
-@keyframes cf4{0%,100%{transform:translateY(-4px)rotate(-1.2deg)}50%{transform:translateY(14px)rotate(1.3deg)}}
-
-/* ── Scroll cue (bottom-center) ─────────────────────────────── */
-.ov-scroll {
-  position: absolute;
-  bottom: 3vh; left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  display: flex; flex-direction: column; align-items: center; gap: 9px;
-  padding: .9rem 1.5rem; cursor: pointer;
-  border: none; background: none; font-family: inherit;
-  animation: scroll-appear .85s ease 2.6s backwards;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform .22s ease;
-}
-.ov-scroll:hover { transform: translateX(-50%) translateY(4px); }
-@keyframes scroll-appear{from{opacity:0;transform:translateX(-50%)translateY(16px)}to{opacity:1;transform:translateX(-50%)translateY(0)}}
-
-.ov-scroll__mouse {
-  width:26px; height:44px;
-  border:2.5px solid rgba(23,33,61,.36); border-radius:13px;
-  display:flex; justify-content:center; padding-top:7px;
-  transition:border-color .2s;
-  animation: mouse-bob 2.8s ease-in-out 3.1s infinite;
-}
-.ov-scroll:hover .ov-scroll__mouse{border-color:rgba(255,77,141,.55)}
-@keyframes mouse-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-
-.ov-scroll__wheel {
-  width:4px;height:9px;
-  background:rgba(23,33,61,.46);border-radius:2px;
-  animation:wheel-anim 2.8s ease-in-out 3.1s infinite;
-}
-@keyframes wheel-anim{0%{opacity:1;transform:translateY(0)}60%{opacity:.2;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
-
-.ov-scroll__label {
-  font-size:.78rem;font-weight:800;
-  color:rgba(23,33,61,.54);letter-spacing:.07em;text-transform:uppercase;
-}
-
-/* ── Mouse parallax (set by JS) ─────────────────────────────── */
-[data-px] { transition: translate .12s linear; }
-
-/* ── Dismiss animations ─────────────────────────────────────── */
-.is-scattering {
-  animation: scatter-go var(--sc-dur,.44s) cubic-bezier(.36,0,.66,-.56) var(--sc-del,0s) forwards !important;
-}
-@keyframes scatter-go {
-  to { transform:translate(var(--dx,80px),var(--dy,-120px)) rotate(var(--dr,30deg)) scale(.25); opacity:0; }
-}
-
-/* Man scatter */
-.ov-man.is-scattering {
-  animation: man-scatter var(--sc-dur,.5s) ease var(--sc-del,0s) forwards !important;
-}
-@keyframes man-scatter {
-  to { transform:translateY(calc(-50% - 60px)) scale(.85); opacity:0; }
-}
-
-/* Full overlay slide-up (phase 2) */
-.ov--out {
-  animation: ov-exit .92s cubic-bezier(.76,0,.24,1) forwards !important;
-}
-@keyframes ov-exit {
-  0%  { transform:translateY(0);      opacity:1; filter:blur(0); }
-  68% {                               opacity:1; filter:blur(0); }
-  100%{ transform:translateY(-100vh); opacity:0; filter:blur(10px); }
-}
-
-/* ── Tablet (≤1024px) ───────────────────────────────────────── */
-@media (max-width: 1024px) {
-  .ov-glass { width:90vw; }
-  .ov-glass__copy { max-width: 42%; }
-  .ov-man { right:calc(5vw + 90px); width:clamp(230px, 40vh, 580px); }
-  .ov-food--bg2,.ov-food--bg4,.ov-food--fg3 { display:none; }
-}
-
-/* ── Keyframes used by mobile intro ─────────────────────────── */
-@keyframes ov-glass-mob { from{opacity:0} to{opacity:1} }
-@keyframes man-rise-mob {
-  from { opacity:0; transform:translate(-50%,calc(-50% + 22px)); }
-  to   { opacity:1; transform:translate(-50%,-50%); }
-}
-@keyframes man-scatter-mob {
-  to { transform:translate(-50%,calc(-50% - 60px)) scale(.85); opacity:0; }
-}
-
-/* ── Mobile intro (≤760px) ──────────────────────────────────── */
-@media (max-width: 760px) {
-
-  /* 1. Hide all food items & desktop scroll cue */
-  .ov-food   { display: none !important; }
-  .ov-scroll { display: none; }
-
-  /* 2. Glass: transparent full-screen container */
-  .ov-glass {
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    transform: none;
-    border-radius: 0; border: none;
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    box-shadow: none;
-    animation: ov-glass-mob .4s ease .15s both;
-  }
-  /* Inner top highlight — off on mobile */
-  .ov-glass::before { display: none; }
-
-  /* 3. Logo: centred at top */
-  .ov-glass__logo {
-    position: absolute;
-    top: 36px; left: 50%;
-    transform: translateX(-50%);
-    width: clamp(150px, 46vw, 210px);
-    height: auto;
-  }
-
-  /* 4. Taglines: hidden on mobile (user spec) */
-  .ov-glass__tagline { display: none; }
-
-  /* 5. CTA "Xực Ngay" button: pinned at bottom-centre */
-  .ov-glass__copy {
-    position: absolute;
-    bottom: clamp(36px, 7vh, 64px);
-    left: 50%; transform: translateX(-50%);
-    max-width: 100%; text-align: center;
-    animation: tag-in .6s cubic-bezier(.34,1.56,.64,1) 1.1s both;
-  }
-  .ov-glass__cta {
-    width: clamp(210px, 62vw, 280px);
-    margin-top: 0;
-    font-size: 1.05rem;
-  }
-
-  /* 6. Man: centred on screen */
-  .ov-man {
-    top: 50%; left: 50%;
-    right: auto;
-    width: clamp(165px, 50vw, 240px);
-    animation: man-rise-mob .9s cubic-bezier(.22,1,.36,1) .4s both;
-  }
-  /* Override scatter to match new transform */
-  .ov-man.is-scattering {
-    animation: man-scatter-mob var(--sc-dur,.5s) ease var(--sc-del,0s) forwards !important;
-  }
-
-  /* 7. Chat images: 2 left + 2 right of the man */
-  .ov-chat-img {
-    width: clamp(110px, 33vw, 170px);
-  }
-  /* Left column — top */
-  .ov-chat-img--1 { top: 26%; left: 3%;  right: auto; }
-  /* Left column — bottom */
-  .ov-chat-img--3 { top: 50%; left: 2%;  right: auto; }
-  /* Right column — top */
-  .ov-chat-img--4 { top: 24%; right: 3%; left: auto; }
-  /* Right column — bottom */
-  .ov-chat-img--2 { top: 48%; right: 3%; left: auto; }
-}
-</style>
 
 <!-- ================================================================
      RESTAURANT MODAL STYLES
@@ -943,164 +432,116 @@ const restaurantsWithContent = await Promise.all(
 
 <BaseLayout title={seo.title} description={seo.description} activeNav="home" initialCategory={initialCategory}>
 
-  <!-- ================================================================
-       INTRO OVERLAY
-       ================================================================ -->
-  <div id="intro-ov" class="ov" role="dialog" aria-label="Cenix Food Station — Giới thiệu">
+  {isHome ? (
+    <>
+      <!-- ============ HERO VIDEO (cuộn xuống là vào trang) ============ -->
+      <HomeHero />
 
-    <!-- ── Z1: Background blobs & grid ── -->
-    <div class="ov-blob ov-blob--1" aria-hidden="true"></div>
-    <div class="ov-blob ov-blob--2" aria-hidden="true"></div>
-    <div class="ov-blob ov-blob--3" aria-hidden="true"></div>
-    <div class="ov-blob ov-blob--4" aria-hidden="true"></div>
-    <div class="ov-blob ov-blob--5" aria-hidden="true"></div>
-    <div class="ov-grid"            aria-hidden="true"></div>
-
-    <!-- ── Z2: Food items BEHIND glass (blurred through glass) ── -->
-    <div class="ov-food ov-food--bg ov-food--bg1" aria-hidden="true" data-px="0.07"><picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/foods-intro/03.png" /><img src={transparentPixel} alt="" width="300" height="200" loading="lazy" decoding="async" /></picture></div>
-    <div class="ov-food ov-food--bg ov-food--bg2" aria-hidden="true" data-px="0.06"><picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/foods-intro/06.png" /><img src={transparentPixel} alt="" width="300" height="300" loading="lazy" decoding="async" /></picture></div>
-    <div class="ov-food ov-food--bg ov-food--bg3" aria-hidden="true" data-px="0.05"><picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/foods-intro/07.png" /><img src={transparentPixel} alt="" width="300" height="300" loading="lazy" decoding="async" /></picture></div>
-    <div class="ov-food ov-food--bg ov-food--bg4" aria-hidden="true" data-px="0.08"><picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/foods-intro/04.png" /><img src={transparentPixel} alt="" width="300" height="300" loading="lazy" decoding="async" /></picture></div>
-
-    <!-- ── Z4: Frosted glass panel ── -->
-    <div class="ov-glass">
-
-      <!-- Logo -->
-      <div class="ov-glass__logo" data-px="0.018">
-        <picture>
-          <source media="(min-width: 761px)" srcset={introLogoSrc} />
-          <img
-            src={transparentPixel}
-            alt="Cenix Food Station"
-            width="420" height="280"
-            decoding="async"
-            fetchpriority="high"
-          />
-        </picture>
-      </div>
-
-      <!-- Display tagline -->
-      <div class="ov-glass__copy">
-        <span class="ov-glass__tagline ov-glass__tagline--1">Hỏi hỏi quài!</span>
-        <span class="ov-glass__tagline ov-glass__tagline--2">Lên coi đi</span>
-        <button class="ov-glass__cta" type="button" id="ov-xuc-btn">
-          Xực Ngay
-        </button>
-      </div>
-
-    </div>
-    <!-- /glass -->
-
-    <!-- ── Z6: Man image (real PNG, right side) ── -->
-    <div class="ov-man" data-px="0.020">
-      <div class="ov-man__inner">
-        <picture>
-          <source media="(min-width: 761px)" srcset="/images/intro-optimized/cenix-food-man.png" />
-          <img
-            src={transparentPixel}
-            alt="Anh Cenix"
-            width="480" height="720"
-            decoding="async"
-            fetchpriority="high"
-          />
-        </picture>
-      </div>
-    </div>
-
-    <!-- ── Z7: Chat bubble PNGs (floating around man) ── -->
-    <picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/bubble-chat/1.png" /><img class="ov-chat-img ov-chat-img--1" src={transparentPixel} alt="" width="360" height="240" loading="lazy" decoding="async" aria-hidden="true" data-px="0.055" /></picture>
-    <picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/bubble-chat/2.png" /><img class="ov-chat-img ov-chat-img--2" src={transparentPixel} alt="" width="360" height="240" loading="lazy" decoding="async" aria-hidden="true" data-px="0.045" /></picture>
-    <picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/bubble-chat/3.png" /><img class="ov-chat-img ov-chat-img--3" src={transparentPixel} alt="" width="360" height="240" loading="lazy" decoding="async" aria-hidden="true" data-px="0.05" /></picture>
-    <picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/bubble-chat/4.png" /><img class="ov-chat-img ov-chat-img--4" src={transparentPixel} alt="" width="360" height="240" loading="lazy" decoding="async" aria-hidden="true" data-px="0.06" /></picture>
-
-    <!-- ── Z8: Food items IN FRONT of glass (sharp, floating) ── -->
-    <div class="ov-food ov-food--fg ov-food--fg1" aria-hidden="true" data-px="0.07"><picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/foods-intro/02.png" /><img src={transparentPixel} alt="" width="300" height="300" loading="lazy" decoding="async" /></picture></div>
-    <div class="ov-food ov-food--fg ov-food--fg2" aria-hidden="true" data-px="0.06"><picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/foods-intro/01.png" /><img src={transparentPixel} alt="" width="300" height="200" loading="lazy" decoding="async" /></picture></div>
-    <div class="ov-food ov-food--fg ov-food--fg4" aria-hidden="true" data-px="0.05"><picture><source media="(min-width: 761px)" data-intro-srcset="/images/intro-optimized/foods-intro/08.png" /><img src={transparentPixel} alt="" width="300" height="200" loading="lazy" decoding="async" /></picture></div>
-
-    <!-- ── Z10: Scroll cue ── -->
-    <button
-      class="ov-scroll"
-      id="ov-explore-btn"
-      aria-label="Khám phá trang web — cuộn xuống"
-    >
-      <div class="ov-scroll__mouse">
-        <div class="ov-scroll__wheel"></div>
-      </div>
-      <span class="ov-scroll__label">Khám phá ngay</span>
-    </button>
-
-  </div><!-- /INTRO OVERLAY -->
-
-
-  <!-- ================================================================
-       HOMEPAGE CONTENT
-       ================================================================ -->
-  <Hero neighborhoods={neighborhoods} initialCategory={initialCategory} />
-
-  <section class="restaurants">
-    <div class="container">
-      {restaurants.length === 0 ? (
-        <div class="empty-state">
-          <span class="empty-state-emoji" aria-hidden="true">🍽️</span>
-          <h2 class="empty-state-title">Chưa có quán nào</h2>
-          <p class="empty-state-text">
-            Thêm folder mới dưới <code>assets/restaurants/</code> với file <code>restaurant.md</code> + ảnh <code>cover.jpg</code> để bắt đầu.
-          </p>
+      <!-- ============ KHẨU HIỆU ============ -->
+      <section class="band b-plum b-slogan" id="vao-trang">
+        <img class="peek l" src="/mascots/chef-point.webp" alt="" width="476" height="640" loading="lazy" />
+        <img class="peek r" src="/mascots/bao-joy.webp" alt="" width="418" height="640" loading="lazy" />
+        <div class="wrap">
+          <span class="kicker">📍 Sổ tay ẩm thực của Cenix</span>
+          <h1 class="slogan" id="slogan-h" aria-label="Hỏi hỏi quài! Lên coi đi">
+            <span class="line" aria-hidden="true"><span class="w" style="--c:#FFD964;--d:#C08A00;--r:-4deg;--i:0">Hỏi hỏi</span><span class="w" style="--c:#FFA9CC;--d:#C24C80;--r:3deg;--i:1">quài!</span></span>
+            <span class="line" aria-hidden="true"><span class="w" style="--c:#8EEBC4;--d:#2C9C74;--r:-2deg;--i:2">Lên</span><span class="w" style="--c:#8FD3FF;--d:#2F7DC0;--r:4deg;--i:3">coi đi</span></span>
+          </h1>
+          <p class="lead">{allEntries.length} quán, món tự nấu và bài đáng lưu Cenix đã ăn thử. Lọc theo khu vực, hoặc lướt xuống xem tui hay ăn ở đâu.</p>
+          <div class="acts">
+            <LocationSelect neighborhoods={neighborhoods} />
+            <a class="btn btn-sun" href="#explore">Xực ngay</a>
+          </div>
         </div>
-      ) : (
-        <>
-          <div class="content-rows" id="explore" data-content-rows>
-            {contentRows.map((row) => {
-              /* Pre-filter cards for this row's permanent filter */
-              const rowCards = (() => {
-                if (row.filter === 'explore_featured') return sortExploreFeatured(restaurants.filter(r => r.data.explore_featured));
-                if (row.filter === 'dalat')            return restaurants.filter(r => getCategory(r) === 'dalat');
-                if (row.filter === 'cook')             return restaurants.filter(r => r.data.type === 'cook');
-                return restaurants;
-              })();
+      </section>
 
-              return (
-                <section class="content-row" data-content-row={row.id} data-row-filter={row.filter}>
+      <!-- ============ CHỌN KIỂU ĂN ============ -->
+      <section class="band b-sun" id="kieu-an">
+        <Wave fill="#FFC93C" shape="scallop" />
+        <div class="wrap">
+          <div class="sec-head" style="margin-bottom:clamp(24px,3.5vw,40px)">
+            <span class="tag">Các kiểu ăn</span>
+            <h2>Hôm nay muốn ăn kiểu gì?</h2>
+            <p>Mỗi ô là một ngăn trong sổ. Bấm vào là ra list quán của kiểu đó.</p>
+          </div>
+          <div class="cats">
+            {categoryTiles.map((c, i) => (
+              <a class:list={['cat-tile', { big: i === 0 }]} href={c.href} data-sidebar-category={c.id} style={`--tint:${c.tint}`}>
+                <span class="ic"><img src={c.icon} alt="" width="30" height="30" /></span>
+                <h3>{c.label}</h3>
+                <p>{c.blurb}</p>
+                <span class="cnt">{c.count > 0 ? `${c.count} ${c.id === 'cook' ? 'món' : c.id === 'collect' ? 'bài' : 'quán'} →` : 'Sắp có'}</span>
+                <img class="m" src={c.mascot} alt="" width="480" height="640" loading="lazy" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  ) : (
+    <Hero neighborhoods={neighborhoods} initialCategory={initialCategory} />
+  )}
+
+  <div class="restaurants" id="explore">
+    {restaurants.length === 0 ? (
+      <section class="band b-cream"><div class="wrap empty-state">
+        <span class="empty-state-emoji" aria-hidden="true">🍽️</span>
+        <h2 class="empty-state-title">Chưa có quán nào</h2>
+        <p class="empty-state-text">Thêm folder mới dưới <code>assets/restaurants/</code> với file <code>restaurant.md</code> + ảnh <code>cover.jpg</code> để bắt đầu.</p>
+      </div></section>
+    ) : (
+      <>
+        <!-- Trang chủ: mỗi hàng là một band màu -->
+        <div class="content-rows" data-content-rows hidden={!isHome}>
+          {contentRows.map((row) => {
+            const rowCards = (() => {
+              if (row.filter === 'explore_featured') return sortExploreFeatured(restaurants.filter(r => r.data.explore_featured));
+              if (row.filter === 'dalat')            return restaurants.filter(r => getCategory(r) === 'dalat');
+              if (row.filter === 'cook')             return restaurants.filter(r => r.data.type === 'cook');
+              return restaurants;
+            })();
+            return (
+              <section class:list={['band row-band content-row', row.band]} data-content-row={row.id} data-row-filter={row.filter}>
+                <Wave fill={row.fill} shape={row.shape} />
+                <img class="row-mascot" src={row.mascot} alt="" width="480" height="640" loading="lazy" />
+                <div class="wrap content-row">
                   <div class="content-row-head">
-                    <h3 data-row-title={row.id}>{row.title}</h3>
+                    <div>
+                      <h3 data-row-title={row.id}>{row.title}</h3>
+                      <p class="sub">{row.sub}</p>
+                    </div>
                     <div class="content-row-actions">
                       <button class="track-nav" type="button" data-track-prev aria-label="Lùi lại">‹</button>
                       <button class="track-nav" type="button" data-track-next aria-label="Xem tiếp">›</button>
-                      <button class="content-row-next content-row-next--desktop" type="button" data-row-more={row.filter} aria-label={`Xem thêm ${row.title}`}>
-                        Xem thêm →
-                      </button>
+                      <a class="btn btn-white content-row-next content-row-next--desktop" href={row.href} data-row-more={row.filter} aria-label={`Xem thêm ${row.title}`}>Xem hết →</a>
                     </div>
                   </div>
                   <div class="content-row-track">
                     {rowCards.slice(0, 10).map((r) => (
-                      <RestaurantCard
-                        restaurant={r}
-                        folder={folderSlug(r.id)}
-                        mealTags={getMealTags(r)}
-                        coverVersion={getCoverVersion(folderSlug(r.id))}
-                      />
+                      <RestaurantCard restaurant={r} folder={folderSlug(r.id)} mealTags={getMealTags(r)} coverVersion={getCoverVersion(folderSlug(r.id))} />
                     ))}
-                    {/* Mobile: Xem thêm as last card in track */}
-                    <button
-                      class="content-row-more"
-                      type="button"
-                      aria-label={`Xem thêm ${row.title}`}
-                      data-row-more={row.filter}
-                    >
+                    <a class="content-row-more" href={row.href} aria-label={`Xem thêm ${row.title}`} data-row-more={row.filter}>
                       <span class="content-row-more__arrow">→</span>
-                      <span class="content-row-more__label">Xem<br/>thêm</span>
-                    </button>
+                      <span class="content-row-more__label">Xem<br/>hết</span>
+                    </a>
                   </div>
-                </section>
-              );
-            })}
-          </div>
+                </div>
+              </section>
+            );
+          })}
+        </div>
 
-          <div class="category-view" data-category-view hidden>
-            <section class="content-row" data-fav-section>
+        <!-- Trang danh mục (và khi lọc khu vực ở trang chủ): hàng yêu thích + lưới tất cả -->
+        <div class="category-view" data-category-view hidden={isHome}>
+          <section class:list={['band row-band content-row', favBand.cls]} data-fav-section>
+            <Wave fill={favBand.fill} shape="scallop" />
+            <img class="row-mascot" src="/mascots/knight-trophy.webp" alt="" width="503" height="640" loading="lazy" />
+            <div class="wrap content-row">
               <div class="content-row-head">
-                <h3 data-fav-title>Tui hay ăn nhất</h3>
+                <div>
+                  <h3 data-fav-title>Tui hay ăn nhất</h3>
+                  <p class="sub">Mấy quán tui quay lại hoài.</p>
+                </div>
                 <div class="content-row-actions">
                   <button class="track-nav" type="button" data-track-prev aria-label="Lùi lại">‹</button>
                   <button class="track-nav" type="button" data-track-next aria-label="Xem tiếp">›</button>
@@ -1108,29 +549,37 @@ const restaurantsWithContent = await Promise.all(
               </div>
               <div class="content-row-track" data-fav-track>
                 {sortFavorites(restaurants.filter((r) => r.data.favorite)).map((r) => (
-                  <RestaurantCard restaurant={r} folder={folderSlug(r.id)} mealTags={getMealTags(r)} />
+                  <RestaurantCard restaurant={r} folder={folderSlug(r.id)} mealTags={getMealTags(r)} coverVersion={getCoverVersion(folderSlug(r.id))} />
                 ))}
               </div>
-            </section>
+            </div>
+          </section>
 
-            <section class="content-row" data-all-section>
+          <section class="band b-cream" data-all-section>
+            <Wave fill="#FFF4DC" shape="soft" />
+            <div class="wrap content-row">
               <div class="content-row-head">
-                <h3 data-all-title>Tất cả các quán</h3>
+                <div>
+                  <h3 data-all-title>Tất cả các quán</h3>
+                  <p class="sub" data-result-count></p>
+                </div>
               </div>
               <div class="card-grid" data-all-grid>
                 {restaurants.map((r) => (
-                  <RestaurantCard restaurant={r} folder={folderSlug(r.id)} mealTags={getMealTags(r)} />
+                  <RestaurantCard restaurant={r} folder={folderSlug(r.id)} mealTags={getMealTags(r)} coverVersion={getCoverVersion(folderSlug(r.id))} />
                 ))}
               </div>
-            </section>
-          </div>
-          <p class="no-results" data-no-results hidden>
-            Chưa có quán nào khớp bộ lọc này.
-          </p>
-        </>
-      )}
-    </div>
-  </section>
+              <p class="no-results" data-no-results hidden>
+                <img src="/mascots/zombie-oops.webp" alt="" width="386" height="640" loading="lazy" />
+                <span>Ủa, chưa có quán nào khớp khu vực này. Thử chọn khu khác nha.</span>
+              </p>
+            </div>
+          </section>
+        </div>
+      </>
+    )}
+  </div>
+
 
 
   <!-- ================================================================
@@ -1268,218 +717,6 @@ const restaurantsWithContent = await Promise.all(
        ================================================================ -->
   <script>
   /* ─────────────────────────────────────────────────────────────────
-     INTRO OVERLAY CONTROLLER
-  ───────────────────────────────────────────────────────────────── */
-  (function () {
-    const ov  = document.getElementById('intro-ov');
-    const btn = document.getElementById('ov-explore-btn');
-    const xucBtn = document.getElementById('ov-xuc-btn');
-    if (!ov) return;
-
-    // Category routes should open directly without replaying the homepage intro.
-    if ((document.body.dataset.category ?? 'all') !== 'all') {
-      ov.style.display = 'none';
-      return;
-    }
-
-    /* ── Skip intro entirely on mobile (≤760px) ─────────────── */
-    if (window.innerWidth <= 760) {
-      ov.style.display = 'none';
-      return;
-    }
-
-    // The intro is a welcome, not a navigation tax. Replaying it on every
-    // homepage visit also forces the browser to decode all decorative PNGs.
-    const introSessionKey = 'cenix-food-intro-seen-v1';
-    try {
-      if (sessionStorage.getItem(introSessionKey)) {
-        ov.style.display = 'none';
-        return;
-      }
-      sessionStorage.setItem(introSessionKey, '1');
-    } catch { /* Storage can be unavailable in private/restricted contexts. */ }
-
-    // Keep the critical path to the logo + character. Decorative food and chat
-    // layers start only after the page load, and stay off on data-saver/slow links.
-    const connection = (navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    }).connection;
-    const slowConnection = connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
-    if (!slowConnection) {
-      const loadDecor = () => {
-        ov.querySelectorAll<HTMLSourceElement>('source[data-intro-srcset]').forEach((source) => {
-          source.srcset = source.dataset.introSrcset ?? '';
-          source.removeAttribute('data-intro-srcset');
-        });
-      };
-      const scheduleDecor = () => {
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(loadDecor, { timeout: 700 });
-        } else {
-          window.setTimeout(loadDecor, 120);
-        }
-      };
-      if (document.readyState === 'complete') scheduleDecor();
-      else window.addEventListener('load', scheduleDecor, { once: true });
-    }
-
-    /* Lock body scroll */
-    document.body.style.overflow = 'hidden';
-
-    /* ── Mouse parallax ──────────────────────────────────────────
-       Each element with [data-px="N"] moves N fraction of cursor offset.
-       Uses CSS `translate` property, which composes safely with
-       keyframe animations on `transform`.
-    ──────────────────────────────────────────────────────────── */
-    const pxEls: NodeListOf<HTMLElement> = ov.querySelectorAll('[data-px]');
-    const canParallax =
-      window.matchMedia('(pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let dismissed = false;
-    let rafPx = 0;
-
-    if (canParallax) {
-      window.addEventListener('mousemove', (e) => {
-        if (dismissed || rafPx) return;
-        const mx = (e as MouseEvent).clientX - window.innerWidth  / 2;
-        const my = (e as MouseEvent).clientY - window.innerHeight / 2;
-
-        rafPx = requestAnimationFrame(() => {
-          pxEls.forEach((el) => {
-            const d = parseFloat(el.dataset.px || '0');
-            el.style.translate = `${mx * d}px ${my * d}px`;
-          });
-          rafPx = 0;
-        });
-      }, { passive: true });
-    }
-
-    /* ── Scroll-progress tilt (pre-dismiss feedback) ─────────────
-       As wheel delta accumulates, the glass panel tilts in 3D —
-       giving a satisfying "pulling" feel before dismiss fires.
-    ──────────────────────────────────────────────────────────── */
-    const glass  = ov.querySelector<HTMLElement>('.ov-glass');
-    const manEl  = ov.querySelector<HTMLElement>('.ov-man');
-    let scrollAcc = 0;
-    const DISMISS_AT = 110;
-    const AUTO_DISMISS_MS = 2400;
-
-    /* ── Dismiss sequence ────────────────────────────────────────
-       Phase 1 (~440ms): floating elements scatter outward.
-       Phase 2 (460ms+): overlay slides off-screen upward.
-    ──────────────────────────────────────────────────────────── */
-    function dismiss() {
-      if (dismissed) return;
-      dismissed = true;
-
-      if (rafPx) cancelAnimationFrame(rafPx);
-      document.body.style.overflow = '';
-
-      /* Scatter all floating elements */
-      const floaters = Array.from(
-        ov.querySelectorAll<HTMLElement>('.ov-chat-img, .ov-food')
-      );
-
-      const chatDirs: Record<string, [number, number]> = {
-        'ov-chat-img--1': [-200, -200],
-        'ov-chat-img--2': [ 240, -180],
-        'ov-chat-img--3': [ 280,  -80],
-        'ov-chat-img--4': [ 160,  180],
-      };
-
-      floaters.forEach((el, i) => {
-        let dx = 0, dy = 0, dr = 0;
-
-        const chatKey = Object.keys(chatDirs).find(k => el.classList.contains(k));
-        if (chatKey) {
-          [dx, dy] = chatDirs[chatKey];
-          dx += (Math.random() - .5) * 80;
-          dy += (Math.random() - .5) * 60;
-          dr = (Math.random() - .5) * 80;
-        } else {
-          /* Food items — radial random scatter */
-          const angle = Math.random() * Math.PI * 2;
-          const dist  = 180 + Math.random() * 200;
-          dx = Math.cos(angle) * dist;
-          dy = Math.sin(angle) * dist - 60;
-          dr = (Math.random() - .5) * 130;
-        }
-
-        el.style.setProperty('--dx',    `${dx}px`);
-        el.style.setProperty('--dy',    `${dy}px`);
-        el.style.setProperty('--dr',    `${dr}deg`);
-        el.style.setProperty('--sc-dur', '.40s');
-        el.style.setProperty('--sc-del', `${i * 0.026}s`);
-        el.classList.add('is-scattering');
-      });
-
-      /* Man fades out */
-      if (manEl) {
-        manEl.style.setProperty('--sc-dur', '.50s');
-        manEl.style.setProperty('--sc-del', '0.05s');
-        manEl.classList.add('is-scattering');
-      }
-
-      /* Glass panel fades slightly */
-      if (glass) {
-        glass.style.transition = 'opacity .35s ease .1s';
-        glass.style.opacity = '0';
-      }
-
-      /* Phase 2: slide overlay off-screen */
-      setTimeout(() => ov.classList.add('ov--out'), 460);
-
-      /* Phase 3: cleanup */
-      setTimeout(() => {
-        ov.style.display = 'none';
-        ov.removeAttribute('role');
-      }, 460 + 950);
-    }
-
-    /* ── Input listeners ─────────────────────────────────────── */
-
-    /* Wheel: progressive tilt then dismiss */
-    window.addEventListener('wheel', (e) => {
-      if (dismissed) return;
-      const delta = (e as WheelEvent).deltaY;
-      if (delta <= 0) { scrollAcc = Math.max(0, scrollAcc - 10); return; }
-
-      scrollAcc += delta;
-
-      /* Tilt glass as scroll-progress feedback */
-      if (glass) {
-        const t = Math.min(scrollAcc / DISMISS_AT, 1);
-        glass.style.transform =
-          `translate(-50%,-50%) perspective(900px) rotateX(${t * 5}deg) scale(${1 - t * 0.025})`;
-      }
-
-      if (scrollAcc >= DISMISS_AT) dismiss();
-    }, { passive: true });
-
-    /* Touch swipe-up */
-    let startY = 0;
-    window.addEventListener('touchstart', (e) => {
-      startY = (e as TouchEvent).touches[0].clientY;
-    }, { passive: true });
-    window.addEventListener('touchmove', (e) => {
-      if (startY - (e as TouchEvent).touches[0].clientY > 55) dismiss();
-    }, { passive: true });
-
-    /* Keyboard */
-    window.addEventListener('keydown', (e) => {
-      if (['ArrowDown', ' ', 'Enter', 'PageDown'].includes((e as KeyboardEvent).key)) {
-        e.preventDefault(); dismiss();
-      }
-    });
-
-    /* CTA button */
-    if (btn) btn.addEventListener('click', dismiss);
-    if (xucBtn) xucBtn.addEventListener('click', dismiss);
-    window.setTimeout(dismiss, AUTO_DISMISS_MS);
-
-  })();
-
-  /* ─────────────────────────────────────────────────────────────────
      CONTENT AREA FILTER + BANNER STATE
   ───────────────────────────────────────────────────────────────── */
   const pageMeta: Record<string, { kicker: string; title: string; lines: string[] }> = {
@@ -1605,7 +842,7 @@ const restaurantsWithContent = await Promise.all(
       });
     }
 
-    if (resultCount) resultCount.textContent = `${visibleSlugs.size} quán`;
+    if (resultCount) resultCount.textContent = `${visibleSlugs.size} quán trong sổ`;
     if (noResults)   noResults.hidden = visibleSlugs.size !== 0;
   };
 
@@ -1615,10 +852,6 @@ const restaurantsWithContent = await Promise.all(
     if (heroTitle && hero) heroTitle.textContent = hero.title;
     if (heroSubtitle && hero) heroSubtitle.textContent = hero.subtitle;
     if (heroImage && hero) {
-      // Browsers prefer srcset over src, so update both for each mascot.
-      heroImage.srcset = hero.id === 'all'
-        ? '/images/characters-optimized/cenix-kham-pha-sm.png 280w, /images/characters-optimized/cenix-kham-pha.png 720w'
-        : hero.image;
       heroImage.src = hero.image;
     }
 
@@ -1633,9 +866,11 @@ const restaurantsWithContent = await Promise.all(
     }
   };
 
+  /* Đi tới trang danh mục bằng đúng href của link trong menu (đường dẫn tương đối vẫn chạy) */
   const setCategory = (value: string) => {
-    const nextUrl = value === 'all' ? '/' : '/' + value;
-    if (window.location.pathname !== nextUrl) window.location.assign(nextUrl);
+    const link = document.querySelector<HTMLAnchorElement>(`.nav-link[data-sidebar-category="${value}"]`);
+    const nextUrl = link?.href ?? (value === 'all' ? '/' : '/' + value + '/');
+    if (window.location.href !== nextUrl) window.location.assign(nextUrl);
   };
 
   document.querySelector<HTMLInputElement>('[data-food-search]')?.addEventListener('input', (e) => {
@@ -1662,13 +897,30 @@ const restaurantsWithContent = await Promise.all(
     });
   });
 
-  /* "Xem thêm" (desktop header + mobile card cuối track) → vào trang listing */
-  document.querySelectorAll<HTMLButtonElement>('[data-row-more]').forEach((button) => {
-    button.addEventListener('click', () => {
-      setCategory(button.dataset.rowMore ?? 'all');
-      document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* "Xem hết": Đà Lạt / Cook là link thường tới trang danh mục.
+     "Tui hay ăn nhất" không có trang riêng → mở lưới ngay tại chỗ. */
+  document.querySelectorAll<HTMLAnchorElement>('[data-row-more="explore_featured"]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.category = 'explore_featured';
+      renderPageChrome('explore_featured');
+      if (allTitleEl) allTitleEl.textContent = 'Tui hay ăn nhất';
+      apply();
+      document.querySelector('[data-all-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+
+  /* Khẩu hiệu bật lên khi cuộn tới */
+  const sloganEl = document.getElementById('slogan-h');
+  if (sloganEl) {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window && !reduceMotion) {
+      const sloganObserver = new IntersectionObserver((entries, o) => entries.forEach((en) => {
+        if (en.isIntersecting) { sloganEl.classList.add('in'); o.disconnect(); }
+      }), { threshold: 0.4 });
+      sloganObserver.observe(sloganEl);
+    } else sloganEl.classList.add('in');
+  }
 
   renderPageChrome(state.category);
   apply();

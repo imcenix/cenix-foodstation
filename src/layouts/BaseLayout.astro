@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'all' | 'about';
+  activeNav?: 'home' | 'all' | 'about' | 'detail';
   initialCategory?: string;
   socialImage?: string;
   socialImageAlt?: string;
@@ -61,13 +61,13 @@ const resolvedSocialImageHeight = socialImageHeight ?? (isDefaultSocialImage ? 6
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <link rel="icon" type="image/png" href="/images/favicon-180.png" />
     <link rel="apple-touch-icon" href="/images/favicon-180.png" />
-    <link rel="preload" as="image" href="/images/characters-optimized/cenix-kham-pha-sm.png" media="(max-width: 760px)" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet" /></noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&display=swap&subset=vietnamese" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&display=swap&subset=vietnamese" rel="stylesheet" /></noscript>
   </head>
   <body data-page={activeNav} data-category={initialCategory} id="top">
+    <script is:inline>document.body.classList.add('js')</script>
     <script is:inline src="/analytics.js" defer></script>
     <Nav activeNav={activeNav} initialCategory={initialCategory} />
     <main class="app-main"><slot /><Footer /></main>

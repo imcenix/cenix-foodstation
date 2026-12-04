@@ -1,0 +1,13 @@
+---
+interface Props { neighborhoods: string[] }
+const { neighborhoods } = Astro.props;
+---
+<label class="loc">
+  <span class="loc-label">Khu vực</span>
+  <span class="loc-select-wrap">
+    <select class="location-select" data-location-select aria-label="Lọc theo khu vực">
+      <option value="all">Tất cả khu vực</option>
+      {neighborhoods.map((n) => (<option value={n}>{n}</option>))}
+    </select>
+  </span>
+</label>

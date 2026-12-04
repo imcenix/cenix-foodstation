@@ -1,8 +1,9 @@
 ---
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
+import { CATEGORIES } from '../lib/categories';
 
-interface Props { initialCategory?: string }
+interface Props { initialCategory?: string; activeNav?: string }
 const { initialCategory = 'all' } = Astro.props;
 
 // Cache-bust theo mtime của file logo → đổi logo là URL đổi, không dính cache cũ.
@@ -13,95 +14,66 @@ try {
   ));
 } catch { /* ignore */ }
 const navLogoSrc = `/images/intro-optimized/cenix-food-logo-nav.png?v=${logoVersion}`;
-
-const links = [
-  { label: 'Khám phá',      category: 'all',       icon: '/images/icons/kham-pha.svg' },
-  { label: 'Ăn sáng',       category: 'breakfast',  icon: '/images/icons/an-sang.svg'  },
-  { label: 'Ăn trưa, tối', category: 'dinner',     icon: '/images/icons/an-toi.svg'   },
-  { label: 'Ăn nhậu',       category: 'drinks',     icon: '/images/icons/an-nhau.svg'  },
-  { label: 'Ăn vặt',        category: 'snack',      icon: '/images/icons/an-vat.svg'   },
-  { label: 'Đà Lạt',        category: 'dalat',      icon: '/images/icons/da-lat.svg'   },
-  { label: 'Cà Can Cook', category: 'cook',       icon: '/images/icons/cook.svg?v=20260724-2'     },
-  { label: 'Sưu tầm',       category: 'collect',    icon: '/images/icons/suu-tap.svg'  },
-];
 ---
 
-<aside class="nav">
+<header class="nav">
+  <div class="nav-in">
+    <a href="/" class="nav-logo" aria-label="Cenix Food Station — trang chủ">
+      <img src={navLogoSrc} alt="Cenix Food Station" width="560" height="373" decoding="async" />
+    </a>
 
-  <!-- ── Desktop: logo floats above the glass panel ─────────── -->
-  <a href="/" class="nav-logo" aria-label="Cenix Food Station">
-    <img src={navLogoSrc} alt="Cenix Food Station" width="220" height="146" decoding="async" />
-  </a>
+    <nav class="nav-menu" id="nav-panel" aria-label="Điều hướng chính">
+      {CATEGORIES.map((c) => (
+        <a
+          href={c.href}
+          class:list={['nav-link', { active: c.id === initialCategory }]}
+          data-sidebar-category={c.id}
+          aria-current={c.id === initialCategory ? 'page' : undefined}
+        >
+          <span class="nav-link-icon" aria-hidden="true"><img src={c.icon} alt="" width="22" height="22" /></span>
+          {c.label}
+        </a>
+      ))}
+    </nav>
 
-  <!-- ── Mobile top bar: hamburger icon + centred logo ─────── -->
-  <div class="nav-topbar">
-    <button
-      class="nav-hamburger"
-      id="nav-hamburger"
-      aria-label="Mở menu điều hướng"
-      aria-expanded="false"
-    >
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Mở menu" aria-expanded="false" aria-controls="nav-panel">
       <span class="nav-hamburger__line"></span>
       <span class="nav-hamburger__line"></span>
       <span class="nav-hamburger__line"></span>
     </button>
-
-    <a href="/" class="nav-logo nav-logo--mob" aria-label="Cenix Food Station">
-      <img src={navLogoSrc} alt="Cenix Food Station" width="220" height="146" decoding="async" />
-    </a>
   </div>
-
-  <!-- ── Nav panel: sidebar (desktop) / dropdown (mobile) ───── -->
-  <div class="nav-panel" id="nav-panel">
-    <nav class="nav-menu" aria-label="Điều hướng chính">
-      {links.map((link) => (
-        <button
-          type="button"
-          class:list={['nav-link', { active: link.category === initialCategory }]}
-          title={link.label}
-          data-sidebar-category={link.category}
-        >
-          <span class="nav-link-icon" aria-hidden="true">
-            <img src={link.icon} alt="" width="20" height="20" />
-          </span>
-          {link.label}
-        </button>
-      ))}
-    </nav>
-  </div>
-
-</aside>
+</header>
 
 <script>
-  const hamburger = document.getElementById('nav-hamburger') as HTMLButtonElement | null;
-  const panel     = document.getElementById('nav-panel')    as HTMLElement | null;
-
+  const hamburger = document.getElementById('nav-hamburger');
+  const panel = document.getElementById('nav-panel');
+  const nav = document.querySelector<HTMLElement>('.nav');
+  const close = () => {
+    panel?.classList.remove('is-open');
+    hamburger?.classList.remove('is-active');
+    hamburger?.setAttribute('aria-expanded', 'false');
+  };
   hamburger?.addEventListener('click', () => {
     const open = panel?.classList.toggle('is-open') ?? false;
-    hamburger.setAttribute('aria-expanded', String(open));
     hamburger.classList.toggle('is-active', open);
+    hamburger.setAttribute('aria-expanded', String(open));
   });
-
-  /* Navigate on every page, including restaurant detail pages. */
-  document.querySelectorAll<HTMLButtonElement>('[data-sidebar-category]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      panel?.classList.remove('is-open');
-      hamburger?.setAttribute('aria-expanded', 'false');
-      hamburger?.classList.remove('is-active');
-
-      const category = btn.dataset.sidebarCategory ?? 'all';
-      const nextUrl = category === 'all' ? '/' : `/${category}/`;
-      if (window.location.pathname !== nextUrl) window.location.assign(nextUrl);
-    });
-  });
-
-  /* Close on outside tap */
   document.addEventListener('click', (e) => {
-    const target = e.target as Node;
-    if (!panel?.contains(target) && !hamburger?.contains(target)) {
-      panel?.classList.remove('is-open');
-      hamburger?.setAttribute('aria-expanded', 'false');
-      hamburger?.classList.remove('is-active');
-    }
+    const t = e.target as Node;
+    if (!panel?.contains(t) && !hamburger?.contains(t)) close();
   });
+
+  /* Menu kính đục dần khi đã cuộn qua hero (ngưỡng lệch nhau để không bập bênh) */
+  const hero = document.querySelector<HTMLElement>('.home-hero');
+  if (nav && hero) {
+    let on = false, tick = false;
+    const upd = () => {
+      tick = false;
+      const lim = hero.offsetHeight - 110, y = window.scrollY;
+      if (!on && y > lim + 24) { on = true; nav.classList.add('solid'); }
+      else if (on && y < lim - 24) { on = false; nav.classList.remove('solid'); }
+    };
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
 </script>

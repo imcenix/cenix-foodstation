@@ -1,0 +1,64 @@
+---
+/* Hero trang chủ: clip toàn màn hình như Cenix Learning, cuộn xuống là vào trang.
+   Clip đặt ở public/video/: hero-1600.mp4 (desktop), hero-960.mp4 (tablet),
+   hero-mobile.mp4 (dọc, điện thoại) + hero-poster.jpg / hero-mobile-poster.jpg.
+   Khi CHƯA có clip, hiện cảnh tạm nhẹ (logo + dàn mascot) — không còn ảnh PNG nặng như intro cũ. */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Wave from './Wave.astro';
+
+const pub = (f: string) => existsSync(join(process.cwd(), 'public', 'video', f));
+const hasVideo = pub('hero-1600.mp4');
+const hasMobile = pub('hero-mobile.mp4');
+const has960 = pub('hero-960.mp4');
+const poster = pub('hero-poster.jpg') ? '/video/hero-poster.jpg' : undefined;
+const mobilePoster = pub('hero-mobile-poster.jpg') ? '/video/hero-mobile-poster.jpg' : poster;
+const gang = ['icecream-think', 'bao-joy', 'chef-point', 'tea-read', 'chick-jump'];
+---
+
+<section class="home-hero" aria-label="Cenix Food Station: các bé mascot rủ nhau đi ăn">
+  {hasVideo ? (
+    <>
+      <video
+        id="heroVid" muted loop playsinline preload="auto" poster={poster} aria-hidden="true"
+        data-src-lg="/video/hero-1600.mp4"
+        data-src-md={has960 ? '/video/hero-960.mp4' : '/video/hero-1600.mp4'}
+        data-src-sm={hasMobile ? '/video/hero-mobile.mp4' : (has960 ? '/video/hero-960.mp4' : '/video/hero-1600.mp4')}
+        data-poster-sm={mobilePoster}
+      ></video>
+      <button class="vid-toggle" id="vidToggle" type="button" aria-label="Tạm dừng clip"></button>
+    </>
+  ) : (
+    <div class="hero-scene" aria-hidden="true">
+      <span class="cloud c1"></span><span class="cloud c2"></span>
+      <img class="logo" src="/images/intro-optimized/cenix-food-logo.png" alt="" width="660" height="440" fetchpriority="high" />
+      <div class="gang">
+        {gang.map((m, i) => <img src={`/mascots/${m}.webp`} alt="" width="480" height="640" style={`--i:${i}`} />)}
+      </div>
+    </div>
+  )}
+  <a class="scroll-cue" href="#vao-trang">
+    <i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></i>
+    Đói chưa? Lướt xuống
+  </a>
+  <Wave fill="#4A1F8C" shape="soft" />
+</section>
+
+<script>
+  const vid = document.getElementById('heroVid') as HTMLVideoElement | null;
+  const tog = document.getElementById('vidToggle');
+  if (vid) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const portrait = matchMedia('(max-width: 640px)').matches;
+    if (portrait && vid.dataset.posterSm) vid.poster = vid.dataset.posterSm;
+    vid.src = (portrait ? vid.dataset.srcSm : innerWidth < 900 ? vid.dataset.srcMd : vid.dataset.srcLg) ?? '';
+    const PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
+    const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+    const set = (on: boolean) => { if (tog) { tog.innerHTML = on ? PAUSE : PLAY; tog.setAttribute('aria-label', on ? 'Tạm dừng clip' : 'Phát clip'); } };
+    set(false);
+    vid.addEventListener('playing', () => set(true));
+    vid.addEventListener('pause', () => set(false));
+    if (!reduce) vid.play()?.catch(() => set(false));
+    tog?.addEventListener('click', () => (vid.paused ? vid.play() : vid.pause()));
+  }
+</script>
