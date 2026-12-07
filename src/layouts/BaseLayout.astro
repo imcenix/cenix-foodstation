@@ -70,6 +70,9 @@ const resolvedSocialImageHeight = socialImageHeight ?? (isDefaultSocialImage ? 6
     <script is:inline>document.body.classList.add('js')</script>
     <script is:inline src="/analytics.js" defer></script>
     <Nav activeNav={activeNav} initialCategory={initialCategory} />
-    <main class="app-main"><slot /><Footer initialCategory={initialCategory} /></main>
+    <main class="app-main">
+      <a class="m-logo" href="/" aria-label="Cenix Food Station — trang chủ"><img src="/images/intro-optimized/cenix-food-logo-nav.png" alt="Cenix Food Station" width="560" height="373" decoding="async" /></a>
+      <slot /><Footer initialCategory={initialCategory} />
+    </main>
   </body>
 </html>
