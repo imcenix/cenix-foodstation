@@ -41,11 +41,13 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* nền gốc: nửa trên = màu đầu trang (iOS lấy màu này cho vùng thanh trạng thái / kéo quá đầu trang), nửa dưới = tím chân trang */
+html { background: linear-gradient(var(--top, #2A1450) 0 50%, #2A1450 50% 100%); }
 html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-font-smoothing: antialiased; }
 body {
   min-height: 100vh; overflow-x: hidden;
   font-family: var(--body); font-size: 16px; line-height: 1.6;
-  color: var(--ink); background: var(--ink);
+  color: var(--ink); background: transparent;
 }
 img, svg, video { display: block; max-width: 100%; height: auto; }
 button, select { font: inherit; color: inherit; }
@@ -353,12 +355,12 @@ body[data-page="detail"] .app-main { background: var(--cream); }
   .nav-link:hover { transform: none; }
   .side-mascot { display: none; }
   /* logo đặt trên nền đầu trang, cuộn đi cùng trang */
-  .m-logo { display: block; position: absolute; z-index: 6; top: 18px; left: 50%; width: 168px; transform: translateX(-50%) rotate(-3deg); }
+  .m-logo { display: block; position: absolute; z-index: 6; top: 20px; left: 50%; width: min(224px, 58vw); transform: translateX(-50%) rotate(-3deg); }
   .m-logo img { width: 100%; height: auto; filter: drop-shadow(0 8px 14px rgba(42, 20, 80, .25)); }
   .home-hero { height: 660px; min-height: 0; max-height: none; }
   .scroll-cue { display: none; }
-  .cat-hero { padding-top: 150px; }
-  body[data-page="detail"] .app-main { padding-top: 150px; }
+  .cat-hero { padding-top: 196px; }
+  body[data-page="detail"] .app-main { padding-top: 196px; }
 }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 32px); }
@@ -368,23 +370,21 @@ body[data-page="detail"] .app-main { background: var(--cream); }
   .peek.l { position: relative; left: auto; bottom: auto; display: block; width: 130px; margin: 28px auto 0; transform: rotate(-6deg); }
   .b-slogan .acts .btn, .b-slogan .acts .loc { width: 100%; justify-content: space-between; }
   .b-slogan .acts .btn { justify-content: center; }
-  /* điện thoại: dải trời trên cùng để logo đứng thoáng; ảnh cao 455px, vịt canh giữa màn hình.
-     Tin nhắn chỉ nằm từ dưới mỏ vịt trở xuống (không che mặt), cách mép màn hình 14px. */
-  .home-hero { height: 600px; background: #9ED6E7; }
-  .scene { --fx: 66%; left: 50%; top: 104px; height: 455px; transform: translateX(calc(var(--fx) * -1)); }
-  .ping { font-size: .74rem; left: 70%; top: 13%; }
-  .chat, .chat-2, .chat-4 { width: calc(50vw - 24px); max-width: 180px; gap: 7px; padding: 7px 10px 7px 7px; }
-  .chat.r { padding: 7px 7px 7px 10px; }
-  .chat .av { width: 28px; height: 28px; }
-  .chat .msg { font-size: .72rem; line-height: 1.3; }
-  .chat .msg b { font-size: .66rem; }
-  /* Khung ảnh rộng 815px, điểm 66% (con vịt) nằm giữa màn hình → mép trái màn hình ở x = 538px − 50vw trong khung.
-     Hai cột tin nhắn cách mép màn hình đúng 14px, cách nhau 20px, trên mọi bề ngang máy. */
-  .chat-1, .chat-3 { left: calc(552px - 50vw); right: auto; }
-  .chat-2, .chat-4 { right: calc(291px - 50vw); left: auto; }
-  .chat-1 { top: 268px; } .chat-3 { top: 344px; }
-  .chat-2 { top: 284px; } .chat-4 { top: 360px; }
-  .chat-5 { display: none; }
+  /* điện thoại: dải trời trên cùng cho logo; ảnh cao 455px chạm đáy hero để sóng tím đè lên ảnh (không lộ dải xanh) */
+  .home-hero { height: 575px; background: #9ED6E7; }
+  .scene { --fx: 66%; left: 50%; top: auto; bottom: 0; height: 455px; transform: translateX(calc(var(--fx) * -1)); }
+  .ping { font-size: .74rem; left: 72%; top: 31%; }
+  /* Tin nhắn: mỗi bên chỉ 1 tin, thay nhau hiện như tin nhắn tới liên tục (JS trong HomeHero) */
+  .chat, .chat-2, .chat-4 { width: calc(50vw - 30px); max-width: 168px; gap: 7px; padding: 8px 11px 8px 8px; opacity: 0; transform: translateY(10px) scale(.94); transition: opacity .35s ease, transform .35s cubic-bezier(.3, 1.4, .5, 1); animation: float 4.6s ease-in-out infinite; pointer-events: none; }
+  .chat.show { opacity: 1; transform: none; }
+  .chat.r { padding: 8px 8px 8px 11px; }
+  .chat .av { width: 30px; height: 30px; }
+  .chat .msg { font-size: .74rem; line-height: 1.32; }
+  .chat .msg b { font-size: .68rem; }
+  /* Khung ảnh rộng 815px, điểm 66% (con vịt) ở giữa màn hình → mép trái màn hình ở x = 538px − 50vw trong khung.
+     Tin bên trái cách mép trái 14px, tin bên phải cách mép phải 14px, trên mọi bề ngang máy; cả hai nằm dưới mỏ vịt. */
+  .chats .chat.slot-l { left: calc(552px - 50vw); right: auto; top: 262px; }
+  .chats .chat.slot-r { right: calc(291px - 50vw); left: auto; top: 306px; }
   .content-row-head h3 { font-size: 2rem; }
   .content-row-next--desktop, .track-nav { display: none; }
   .content-row-track { grid-auto-columns: calc((100vw - 32px - 18px) / 1.8); gap: 12px; }

@@ -74,4 +74,51 @@ const chats = [
     if (!reduce) vid.play()?.catch(() => set(false));
     tog?.addEventListener('click', () => (vid.paused ? vid.play() : vid.pause()));
   }
+
+  /* Điện thoại: mỗi bên chỉ 1 tin, thay nhau hiện như tin nhắn tới liên tục.
+     Trái hiện → 3s sau phải hiện → 2,5s sau trái đổi tin → 2,5s sau phải đổi tin … (vòng qua 5 tin). */
+  {
+    const mq = matchMedia('(max-width: 760px)');
+    const hero = document.querySelector<HTMLElement>('.home-hero');
+    const chats = Array.from(document.querySelectorAll<HTMLElement>('.chats .chat'));
+    chats.forEach((c) => (c.dataset.r = c.classList.contains('r') ? '1' : ''));
+    let timer = 0, step = 0, next = 0, running = false, visible = true;
+    const slots: Record<'l' | 'r', HTMLElement | null> = { l: null, r: null };
+
+    const put = (side: 'l' | 'r') => {
+      const old = slots[side];
+      if (old) old.classList.remove('show');
+      // tin kế tiếp chưa đang hiện ở bên kia
+      let el = chats[next % chats.length];
+      if (el === slots[side === 'l' ? 'r' : 'l']) { next++; el = chats[next % chats.length]; }
+      next++;
+      window.setTimeout(() => {
+        if (old && old !== el) old.classList.remove('slot-l', 'slot-r');
+        el.classList.remove('slot-l', 'slot-r');
+        el.classList.add(side === 'l' ? 'slot-l' : 'slot-r');
+        el.classList.toggle('r', side === 'r');
+        void el.offsetWidth; // để transition chạy lại
+        el.classList.add('show');
+        slots[side] = el;
+      }, old ? 380 : 0);
+    };
+    const tick = () => {
+      if (!running) return;
+      if (visible && !document.hidden) { put(step % 2 === 0 ? 'l' : 'r'); step++; }
+      timer = window.setTimeout(tick, step === 1 ? 3000 : 2500);
+    };
+    const start = () => { if (running || !chats.length) return; running = true; step = 0; next = 0; tick(); };
+    const stop = () => {
+      running = false; window.clearTimeout(timer);
+      slots.l = slots.r = null;
+      chats.forEach((c) => { c.classList.remove('show', 'slot-l', 'slot-r'); c.classList.toggle('r', c.dataset.r === '1'); });
+    };
+    const sync = () => (mq.matches ? start() : stop());
+    mq.addEventListener('change', sync);
+    if (hero && 'IntersectionObserver' in window) {
+      const heroObserver = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0.15 });
+      heroObserver.observe(hero);
+    }
+    sync();
+  }
 </script>

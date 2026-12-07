@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { categoryById } from '../lib/categories';
 
 interface Props {
   title: string;
@@ -32,12 +33,15 @@ const socialImageType = /\.png(?:$|\?)/i.test(socialImage) ? 'image/png' : 'imag
 const isDefaultSocialImage = socialImage.includes('/images/cenix-thumbnaill.png');
 const resolvedSocialImageWidth = socialImageWidth ?? (isDefaultSocialImage ? 902 : undefined);
 const resolvedSocialImageHeight = socialImageHeight ?? (isDefaultSocialImage ? 686 : undefined);
+/* Màu thanh trạng thái / vùng trên cùng điện thoại = màu nền đầu trang (trời xanh của banner, hoặc màu hero của từng mục) */
+const topColor = activeNav === 'detail' ? '#FFF4DC' : initialCategory === 'all' ? '#9ED6E7' : categoryById(initialCategory).heroBg;
 ---
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" style={`--top:${topColor}`}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content={topColor} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
