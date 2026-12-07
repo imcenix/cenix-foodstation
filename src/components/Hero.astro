@@ -18,7 +18,8 @@ const heroPages = CATEGORIES.map(({ id, title, subtitle, mascot }) => ({ id, tit
       <LocationSelect neighborhoods={neighborhoods} />
     </div>
     <div class="hero-visual" aria-hidden="true">
-      <img src={cat.mascot} alt="" width="480" height="640" loading="eager" decoding="async" data-hero-image />
+      {cat.extras[0] && <img class="hero-sidekick" src={cat.extras[0]} alt="" width="560" height="760" loading="eager" decoding="async" />}
+      <img class="hero-main" src={cat.mascot} alt="" width="560" height="760" loading="eager" decoding="async" data-hero-image />
     </div>
   </div>
   <script type="application/json" data-hero-pages set:html={JSON.stringify(heroPages)} />
