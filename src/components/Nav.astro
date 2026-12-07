@@ -19,12 +19,16 @@ try {
 const navLogoSrc = `/images/intro-optimized/cenix-food-logo-nav.png?v=${logoVersion}`;
 ---
 
-<aside class="side">
+<aside class="side" id="side">
+  <button class="side-toggle" id="side-toggle" type="button" aria-expanded="false" aria-controls="side-menu" aria-label="Mở menu">
+    <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="side-toggle-label">Menu</span>
+  </button>
   <a href="/" class="side-logo" aria-label="Cenix Food Station — trang chủ">
     <img src={navLogoSrc} alt="Cenix Food Station" width="560" height="373" decoding="async" />
   </a>
 
-  <nav class="side-menu" aria-label="Các kiểu ăn">
+  <nav class="side-menu" id="side-menu" aria-label="Các kiểu ăn">
     {CATEGORIES.map((c) => (
       <a
         href={c.href}
@@ -45,10 +49,16 @@ const navLogoSrc = `/images/intro-optimized/cenix-food-logo-nav.png?v=${logoVers
 </aside>
 
 <script>
-  /* Điện thoại: cuộn hàng danh mục để mục đang chọn luôn nằm trong tầm mắt */
-  const menu = document.querySelector<HTMLElement>('.side-menu');
-  const active = menu?.querySelector<HTMLElement>('.nav-link.active');
-  if (menu && active && menu.scrollWidth > menu.clientWidth) {
-    menu.scrollLeft = active.offsetLeft - (menu.clientWidth - active.offsetWidth) / 2;
-  }
+  /* Điện thoại: nút Menu xổ ra bảng kính có icon (desktop không dùng nút này) */
+  const side = document.getElementById('side');
+  const toggle = document.getElementById('side-toggle');
+  const setOpen = (open: boolean) => {
+    side?.classList.toggle('open', open);
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+  };
+  toggle?.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!side?.classList.contains('open')); });
+  document.addEventListener('click', (e) => { if (side?.classList.contains('open') && !side.contains(e.target as Node)) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  side?.querySelectorAll('.nav-link').forEach((a) => a.addEventListener('click', () => setOpen(false)));
 </script>
