@@ -3,15 +3,20 @@
 import Wave from './Wave.astro';
 import { CATEGORIES } from '../lib/categories';
 const year = new Date().getFullYear();
+/* Zoro cầm điện thoại đi lạc; riêng trang Sưu tầm (Zoro là nhân vật chính) đổi sang Saitama cầm bill cho khỏi trùng */
+const { initialCategory = 'all' } = Astro.props as { initialCategory?: string };
+const endMascot = initialCategory === 'collect'
+  ? { src: '/mascots/anime/saitama-bill.webp', w: 566 }
+  : { src: '/mascots/anime/zoro-map.webp', w: 593 };
 ---
 
 <section class="band b-ink b-end">
   <Wave fill="#2A1450" shape="swell" />
   <div class="wrap">
     <div class="end-cta">
-      <div class="sign"><img src="/mascots/anime/saitama-bill.webp" alt="" width="566" height="760" loading="lazy" /></div>
-      <h2>Bí quá thì bốc thăm</h2>
-      <p>Không biết hôm nay ăn gì? Bấm một cái, Cenix chọn giùm một quán trong sổ.</p>
+      <div class="sign"><img src={endMascot.src} alt="" width={endMascot.w} height="760" loading="lazy" /></div>
+      <h2>Đi lạc rồi? Bốc thăm đi</h2>
+      <p>Lạc giữa cả chục quán, không biết hôm nay ăn gì? Bấm một cái, Cenix chọn giùm một quán trong sổ.</p>
       <div class="acts">
         <button class="btn btn-sun" type="button" data-random-pick>Bốc đại một quán</button>
         <a class="btn btn-line" href="/">Về Khám phá</a>

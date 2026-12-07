@@ -103,7 +103,7 @@ const cuisines = Array.from(
 const contentRows = [
   { id: 'row-1', title: 'Tui hay ăn nhất',      filter: 'explore_featured', href: '/',       sub: 'Mấy quán tui quay lại hoài, ăn hoài không chán.', band: 'b-sky',   fill: '#BDE8FF', shape: 'soft',    mascot: '/mascots/anime/natsu-an-no.webp' },
   { id: 'row-2', title: 'Quán local Đà Lạt nè',  filter: 'dalat',            href: '/dalat/', sub: 'Lên Đà Lạt thì ghé mấy chỗ này, trời lạnh ăn càng đã.',  band: 'b-mint',  fill: '#CFF3DF', shape: 'tilt',    mascot: '/mascots/anime/nezuko-lau.webp' },
-  { id: 'row-3', title: 'Đồ ăn nhà tui nấu',     filter: 'cook',             href: '/cook/',  sub: 'Cà Can Cook: món nhà làm, có công thức để làm theo.',      band: 'b-coral', fill: '#EC5B33', shape: 'swell',   mascot: '/mascots/anime/robin-so-che.webp' },
+  { id: 'row-3', title: 'Đồ ăn nhà tui nấu',     filter: 'cook',             href: '/cook/',  sub: 'Cà Can Cook: món nhà làm, có công thức để làm theo.',      band: 'b-coral', fill: '#EC5B33', shape: 'swell',   mascot: '/mascots/anime/nezuko-di-cho.webp' },
 ] as const;
 
 const isHome = initialCategory === 'all';
@@ -113,6 +113,9 @@ const favBand = ['breakfast'].includes(initialCategory) ? { cls: 'b-sky', fill: 
 const pageCat = CATEGORIES.find((c) => c.id === initialCategory) ?? CATEGORIES[0];
 const favMascot = pageCat.extras[1] ?? pageCat.mascot;
 const allMascot = pageCat.extras[2] ?? pageCat.mascot;
+/* Mascot báo "không có quán" — chọn bé chưa xuất hiện trong trang */
+const pageMascots = [pageCat.mascot, ...pageCat.extras, initialCategory === 'collect' ? '/mascots/anime/saitama-bill.webp' : '/mascots/anime/zoro-map.webp'];
+const emptyMascot = ['saitama-bill', 'mi-quang', 'gojo-tra-da'].map((n) => `/mascots/anime/${n}.webp`).find((m) => !pageMascots.includes(m)) ?? '/mascots/anime/saitama-bill.webp';
 
 /* Ô "Các kiểu ăn" ở trang chủ: đếm số bài mỗi mục (tính cả additional_categories) */
 const categoryTiles = CATEGORIES.filter((c) => c.id !== 'all').map((c) => ({
@@ -575,7 +578,7 @@ const restaurantsWithContent = await Promise.all(
                 ))}
               </div>
               <p class="no-results" data-no-results hidden>
-                <img src="/mascots/anime/zoro-map.webp" alt="" width="593" height="760" loading="lazy" />
+                <img src={emptyMascot} alt="" width="560" height="760" loading="lazy" />
                 <span>Ủa, chưa có quán nào khớp khu vực này. Thử chọn khu khác nha.</span>
               </p>
             </div>
