@@ -6,6 +6,7 @@ import HomeHero from '../components/HomeHero.astro';
 import Wave from '../components/Wave.astro';
 import LocationSelect from '../components/LocationSelect.astro';
 import { CATEGORIES } from '../lib/categories';
+import { SHOW_RATING } from '../lib/flags';
 import RestaurantCard from '../components/RestaurantCard.astro';
 import { statSync } from 'node:fs';
 import { join as pathJoin } from 'node:path';
@@ -283,6 +284,7 @@ const restaurantsWithContent = await Promise.all(
 }
 
 /* ── Score row (detail modal only) ──────────────────────────── */
+.rmodal-score:empty { display: none; }
 .rmodal-score {
   display: flex; align-items: center; gap: 16px;
   margin-bottom: 18px;
@@ -652,7 +654,7 @@ const restaurantsWithContent = await Promise.all(
                   )}
                 </div>
                 <div class="rmodal-score">
-                  {starRating > 0 && (
+                  {SHOW_RATING && starRating > 0 && (
                     <span class="rmodal-stars" aria-label={`${starRating} trên 5 sao`}>
                       <span class="rmodal-stars-filled">{filledStars}</span>
                       <span class="rmodal-stars-empty">{emptyStars}</span>

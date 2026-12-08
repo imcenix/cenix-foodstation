@@ -72,7 +72,7 @@ const restaurants = defineCollection({
     address:          z.string().nullable().optional(),
     maps_url:         z.string().nullable().optional(),
     cuisine:          z.string().nullable().optional(),
-    rating:           z.number().min(1).max(5).optional(),
+    rating:           z.number().min(1).max(5).nullable().optional(), // để trống trong CMS (null) vẫn hợp lệ
     price_range:      z.string().nullable().optional(),
     parking_car:      z.boolean().default(false),
     signature_dishes: z.array(z.string()).default([]),
